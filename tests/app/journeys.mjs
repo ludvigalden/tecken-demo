@@ -38,10 +38,11 @@ async function hasWebGl2(page) {
 }
 
 /**
- * What a sample of the page's camera video holds, read through a 2D canvas
- * and through WebGL 2, as MediaPipe reads it: the sum of the colour values
- * of a 32 by 32 block from its middle. Playwright's WebKit on Linux hands
- * WebGL a black frame of a camera stream that a 2D canvas sees.
+ * The sum of the colour values of a 32 by 32 block from the middle of the
+ * recorded-letter journey's fake camera (`source`), and of the page's camera
+ * video read through a 2D canvas and through WebGL 2, as MediaPipe reads it.
+ * Playwright's WebKit on Linux plays the stream with the picture's size but
+ * shows it black, so there the model cannot be given a hand.
  */
 async function cameraPixels(page) {
     return page.evaluate(() => {
@@ -49,46 +50,45 @@ async function cameraPixels(page) {
         const side = 32;
         const x = Math.floor((video.videoWidth - side) / 2);
         const y = Math.floor((video.videoHeight - side) / 2);
+        const source = globalThis.fakeCameraCanvas
+            .getContext("2d")
+            .getImageData(x, y, side, side).data;
         const flat = document.createElement("canvas");
         flat.width = side;
         flat.height = side;
         const context = flat.getContext("2d");
         context.drawImage(video, x, y, side, side, 0, 0, side, side);
-        let canvas = 0;
-        for (const [i, value] of context
-            .getImageData(0, 0, side, side)
-            .data.entries()) {
-            canvas += i % 4 === 3 ? 0 : value;
-        }
+        const canvas = context.getImageData(0, 0, side, side).data;
+        const webgl = new Uint8Array(side * side * 4);
         const gl = document.createElement("canvas").getContext("webgl2");
-        if (!gl) {
-            return { canvas, webgl: null };
+        if (gl) {
+            const texture = gl.createTexture();
+            gl.bindTexture(gl.TEXTURE_2D, texture);
+            gl.texImage2D(
+                gl.TEXTURE_2D,
+                0,
+                gl.RGBA,
+                gl.RGBA,
+                gl.UNSIGNED_BYTE,
+                video,
+            );
+            gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
+            gl.framebufferTexture2D(
+                gl.FRAMEBUFFER,
+                gl.COLOR_ATTACHMENT0,
+                gl.TEXTURE_2D,
+                texture,
+                0,
+            );
+            gl.readPixels(x, y, side, side, gl.RGBA, gl.UNSIGNED_BYTE, webgl);
         }
-        const texture = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, texture);
-        gl.texImage2D(
-            gl.TEXTURE_2D,
-            0,
-            gl.RGBA,
-            gl.RGBA,
-            gl.UNSIGNED_BYTE,
-            video,
+        const [s, c, w] = [source, canvas, webgl].map((data) =>
+            data.reduce(
+                (total, value, i) => (i % 4 === 3 ? total : total + value),
+                0,
+            ),
         );
-        gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
-        gl.framebufferTexture2D(
-            gl.FRAMEBUFFER,
-            gl.COLOR_ATTACHMENT0,
-            gl.TEXTURE_2D,
-            texture,
-            0,
-        );
-        const pixels = new Uint8Array(side * side * 4);
-        gl.readPixels(x, y, side, side, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-        let webgl = 0;
-        for (const [i, value] of pixels.entries()) {
-            webgl += i % 4 === 3 ? 0 : value;
-        }
-        return { canvas, webgl };
+        return { source: s, canvas: c, webgl: w };
     });
 }
 
@@ -1762,49 +1762,50 @@ export const JOURNEYS = [
         name: "camera: a recorded letter as the camera is compared with its reference, in the browser only",
         timeout: 120_000,
         async run({ page, csp }) {
-            // The "camera" is the recording of B from content/, drawn into a
-            // canvas stream: the same input in every engine. It is the VP9
-            // WebM, not the H.264 MP4, which Playwright's Firefox cannot decode.
-            await page.addInitScript(() => {
+            // The "camera" is a held frame of the recording of B, drawn into
+            // a canvas stream. A still image, because Playwright's WebKit on
+            // Linux plays the recording but draws it into a canvas as black.
+            // It is decoded from its bytes, so the page's CSP is not involved.
+            const held = [
+                ...readFileSync(
+                    join(import.meta.dirname, "../fixtures/letter-b-held.webp"),
+                ),
+            ];
+            await page.addInitScript((bytes) => {
                 const devices = navigator.mediaDevices;
                 if (!devices) {
                     return;
                 }
                 devices.getUserMedia = async () => {
-                    const clip = document.createElement("video");
-                    clip.muted = true;
-                    clip.loop = true;
-                    clip.playsInline = true;
-                    clip.src = "/media/letter-b.webm";
                     // What the fake camera got to, read back if the test fails.
-                    const state = {
-                        played: false,
-                        drawn: 0,
-                        size: "",
-                        error: "",
-                    };
+                    const state = { drawn: 0, size: "", error: "" };
                     Object.assign(globalThis, { fakeCamera: state });
+                    let still;
                     try {
-                        await clip.play();
+                        still = await createImageBitmap(
+                            new Blob([new Uint8Array(bytes)], {
+                                type: "image/webp",
+                            }),
+                        );
                     } catch (error) {
                         state.error = String(error);
                         throw error;
                     }
-                    state.played = true;
-                    state.size = `${clip.videoWidth}x${clip.videoHeight}`;
+                    state.size = `${still.width}x${still.height}`;
                     const canvas = document.createElement("canvas");
-                    canvas.width = 720;
-                    canvas.height = 720;
+                    canvas.width = still.width;
+                    canvas.height = still.height;
                     const context = canvas.getContext("2d");
                     const draw = () => {
-                        context?.drawImage(clip, 0, 0);
+                        context?.drawImage(still, 0, 0);
                         state.drawn += 1;
                         requestAnimationFrame(draw);
                     };
                     draw();
+                    Object.assign(globalThis, { fakeCameraCanvas: canvas });
                     return canvas.captureStream(15);
                 };
-            });
+            }, held);
             // What the page logged, to explain a timeout in an engine that
             // cannot be run locally.
             const logged = [];
@@ -1864,10 +1865,10 @@ export const JOURNEYS = [
                     page.locator(".handshape__placeholder"),
                 ).toHaveCount(0, { timeout: 90_000 });
                 pixels = await cameraPixels(page);
-                if (pixels.canvas > 0 && pixels.webgl === 0) {
-                    // The engine gives WebGL, and so the model, a black
-                    // picture: no hand can be found, and the page must say
-                    // so rather than guess.
+                if (pixels.source > 0 && pixels.webgl === 0) {
+                    // The fake camera has a picture, but the engine hands
+                    // WebGL, and so the model, a black one: no hand can be
+                    // found, and the page must say so rather than guess.
                     await expect(
                         page.getByText(/^Ingen hand syns/u),
                     ).toBeVisible();
