@@ -48,6 +48,9 @@ release. It covers the rows marked _manual_ in the coverage map.
       letter heading, and the speed, loop and mirror buttons each toggle
       with Space and Enter. Step to Ä and Å with the previous and next
       links.
+    - On Handform, start the camera with Enter, press "Jämför nu" and
+      stop the camera, all by keyboard. Deny the camera permission once:
+      the refusal is announced, and nothing else starts.
     - On Öva, answer a round of letter questions and a round of cards
       with the keyboard alone. After each answer focus lands on the
       verdict, and the summary links each missed item.

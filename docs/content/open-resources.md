@@ -19,8 +19,8 @@ the stricter one decides.
 | Spread the Sign clips on Wikimedia Commons (annat, bil, blomma, deltid, hatt, män, orginal) | CC BY-SA 3.0, by permission recorded as VRT ticket 2013091910008774 | Yes: the word clips | The Commons copies carry the free licence through the VRT permission. Spread the Sign's own site says its material is for personal use, so the demo relies on the VRT permission |
 | Svenskt teckenspråkslexikon (Stockholms universitet) | CC BY-NC-SA 4.0 per the SND catalogue record; older listings say CC BY-NC-SA 2.5 SE | Link only | Non-commercial; see [link-outs.md](link-outs.md) |
 | STS-korpus (Stockholms universitet, via SND) | CC BY-NC-SA 4.0 or CC BY-NC 4.0 (sources disagree); download behind an SND login | No | Non-commercial either way |
-| MediaPipe Hand Landmarker model (`hand_landmarker.task`, float16) | Apache-2.0 (model card, MediaPipe Hands, 2021) | Planned, for the opt-in camera practice | Free licence; runs in the browser, no data leaves the device. The model card rules out surveillance and identity recognition, which the feature does not do |
-| `@mediapipe/tasks-vision` (npm) | Apache-2.0 | Planned, as above | Free licence |
+| MediaPipe Hand Landmarker model (`hand_landmarker.task`, float16) | Apache-2.0 (model card, MediaPipe Hands, 2021) | Yes: committed unchanged as `apps/web/src/handshape/hand_landmarker.task` (sha256 `fbc2a300…7cde1`), for the opt-in camera practice | Free licence; runs in the browser, no data leaves the device. The model card rules out surveillance and identity recognition, which the feature does not do |
+| `@mediapipe/tasks-vision` 1.3.0 (npm) | Apache-2.0 | Yes: bundled and served from this site, loaded only when the camera is started | Free licence |
 | "SwedishSignLanguageAlphabet" dataset on Hugging Face | Unknown: huggingface.co was refused by this session's proxy | No | Licence not verified |
 | KTH Kinect recordings of STS signs | Not stated in what could be reached | No | Licence unknown |
 | CWASA / JASigning signing avatars (UEA) | Conflicting: CC BY-SA on examples, CC BY-NC-ND on the 2025 download, CC BY-ND 4.0 per a third listing | No | ND/NC, and outside the stance below |
@@ -40,3 +40,24 @@ the project follows the WFD and WASLI statement on signing avatars,
 which asks that sign language content be made by deaf signers and that
 avatars not replace them. Every clip in Tecken is a recording of a
 person, credited by name.
+
+## The camera practice and its reference data
+
+The opt-in handshape practice (`/handform`) compares the visitor's hand
+with reference handshapes. `tools/handshapes` computes those references
+offline from LittleGun's letter clips, with the same model the browser
+runs. They are therefore a derivative of CC BY-SA 3.0 material, and they
+carry that licence and credit (`REUSE.toml`).
+
+For each letter, the tool keeps the most typical frame of the longest
+hold, where the shape and the place of the hand stay still. Å, Ä and Ö
+are listed in `tools/handshapes/moving.json` as letters made with a
+movement, and they are not offered. That list comes from watching these
+recordings frame by frame. It has not been checked against a lexicon or
+by a signer. The tool also rejects any letter whose recording holds the
+shape for less than 0.4 s.
+
+The feedback is a similarity to one recorded reference, never a verdict
+on correct signing. It covers the bend of each finger, the spread, the
+thumb's position and a coarse orientation. It does not cover movement,
+location or non-manual features.

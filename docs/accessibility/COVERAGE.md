@@ -26,7 +26,8 @@ run by `app.spec.mjs` in CI and `run-local.mjs` locally. On every route
 and every state (empty, loading, result, suggested with dialog open,
 unsupported, error, fingerspelling playing, a letter chosen in the
 alphabet, a practice question before and after answering, a turned
-flashcard after grading, the practice summary) it asserts:
+flashcard after grading, the practice summary, the camera page off,
+refused and comparing) it asserts:
 
 - axe with tags `wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa`: zero
   violations;

@@ -42,6 +42,13 @@ consent or law.
 - **Practice:** multiple-choice questions and flip cards for the letters,
   the signs or both. Progress is kept only in your browser
   (`localStorage`), and what you did not know comes back first.
+- **Handshape with the camera:** if you start the camera yourself, your
+  handshape is compared with a recorded letter, by MediaPipe's hand
+  tracking running in the browser. The picture is never sent or stored.
+  The result is a similarity to one recording, not a judgement of correct
+  signing. Letters made with a movement (Å, Ä, Ö) are not compared.
+  The hand tracking needs WebGL 2; without it the page says so and does
+  not start the camera.
 
 ## Content
 
@@ -133,7 +140,7 @@ covers does not belong in the repository.
   types for the utterance record) and `design-system` (tokens and domain
   components).
 - `tools/` holds tools that run at build time or in CI and never ship:
-  `media-pipeline`, `icons` and the scripts in `tools/ci`.
+  `media-pipeline`, `icons`, `handshapes` and the scripts in `tools/ci`.
 - `tests/` holds the browser suites that span workspaces, their
   Playwright configuration and the script that makes the local TLS test
   certificate.
@@ -171,6 +178,11 @@ below, each with its writer and the check that keeps it honest.
   verified page titles in `link-outs.json`, and
   `tools/ci/check-media-count.mjs` checks the file counts against the
   manifest.
+- **Reference handshapes:** `tools/handshapes` (`npm run references`)
+  writes `apps/web/src/handshape/references.json` from the letter clips in
+  `content/media` with the same model the browser runs. It needs ffmpeg
+  and Chromium and runs by hand; the file records the SHA-256 of the clips
+  and the model, and a unit test fails the build when they no longer match.
 - **State screenshots:** the browser suite (`tests/app/journeys.mjs`)
   writes `docs/design/states/*.png` when it runs with
   `TECKEN_WRITE_STATES=1`. CI does not compare the images; it runs the
@@ -218,6 +230,7 @@ the sources as their licences require.
 | `apps/web/src/locales`    | translations, one file per language                                                                                                 |
 | `apps/web/src/styles`     | stylesheets: the app shell, third-party subsets, and route stylesheets the views import, loaded with the route's chunk              |
 | `apps/web/src/generated`  | generated files                                                                                                                     |
+| `apps/web/src/handshape`  | the camera practice's comparison, hand model and reference handshapes                                                               |
 
 ### Tests
 
@@ -286,6 +299,10 @@ couple of seconds.
   CC BY-SA 3.0 or CC BY 3.0. Transcoding a clip does not make it a new
   work, so the licence and attribution travel with every copy.
 - **Captions and utterance records:** CC BY 4.0, © 2026 Ludvig Aldén.
+- **The reference handshapes** (`apps/web/src/handshape/references.json`)
+  are computed from LittleGun's clips and carry their licence, CC BY-SA 3.0.
+- **The hand model** (`hand_landmarker.task`) from Google MediaPipe:
+  Apache 2.0, unchanged.
 
 Every file has its licence declared per [REUSE](https://reuse.software/);
 see [REUSE.toml](REUSE.toml) and `content/media/REUSE.toml`.
@@ -295,6 +312,7 @@ see [REUSE.toml](REUSE.toml) and `content/media/REUSE.toml`.
 - **Spread the Sign**, for most of the recorded phrases and signs.
 - **MSLink**, for the sign "hej".
 - **LittleGun**, for the Swedish manual alphabet.
+- **Google MediaPipe**, for the hand tracking in the camera practice.
 - **Wikimedia Commons**, where every clip is published under an open
   licence, and Wikimedia Sverige, which works for free knowledge in
   Swedish.

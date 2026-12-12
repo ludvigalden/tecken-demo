@@ -98,6 +98,14 @@ what the browser actually downloads:
   `styles/cards.scss`, 0.9 kB) are imported by the views and components
   that use them, so Vite emits them as separate CSS chunks that load
   with those routes, outside the app CSS budget.
+- **The camera practice loads nothing until it is started.** `/handform`
+  ships its view (11 kB gzip, with the reference handshapes) like any
+  route. MediaPipe's library (45 kB gzip), its WebAssembly (3.0 MB brotli)
+  and the hand model (5.8 MB brotli) are fetched only after the visitor
+  presses "Starta kameran", as a browser test proves. They are hashed,
+  immutable assets, so a visitor downloads them once. They are outside
+  every budget above, and Lighthouse measures `/handform` before the
+  camera is started.
 - **`/kallor` ships its data.** The attribution list is generated from
   `content/utterances` at build time
   (`apps/web/src/generated/sources.json`, only the fields the page
