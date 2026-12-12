@@ -132,6 +132,14 @@ watch(
                 </h3>
                 <p>{{ t("alphabet.spellBody") }}</p>
             </li>
+            <li class="feature">
+                <h3>
+                    <router-link :to="`/handform/${card ? letterSlug(card) : ''}`">{{
+                        t("alphabet.cameraLink")
+                    }}</router-link>
+                </h3>
+                <p>{{ t("alphabet.cameraBody") }}</p>
+            </li>
         </ul>
     </section>
 </template>

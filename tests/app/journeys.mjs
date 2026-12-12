@@ -15,6 +15,83 @@ import {
 
 export { armCspCollector, axeViolations } from "../design-system/checks.mjs";
 
+/** The camera practice's library, WebAssembly and model. */
+const CAMERA_ASSETS = /vision_|hand_landmarker|\.wasm/u;
+
+/**
+ * Whether the page's engine has WebGL 2, as the camera practice checks it
+ * before it asks for the camera: the landmarker cannot run without it, and
+ * headless engines on a CI runner may lack it.
+ */
+async function hasWebGl2(page) {
+    return page.evaluate(() => {
+        try {
+            const canvas =
+                typeof OffscreenCanvas === "function"
+                    ? new OffscreenCanvas(1, 1)
+                    : document.createElement("canvas");
+            return canvas.getContext("webgl2") !== null;
+        } catch {
+            return false;
+        }
+    });
+}
+
+/**
+ * What a sample of the page's camera video holds, read through a 2D canvas
+ * and through WebGL 2, as MediaPipe reads it: the sum of the colour values
+ * of a 32 by 32 block from its middle. Playwright's WebKit on Linux hands
+ * WebGL a black frame of a camera stream that a 2D canvas sees.
+ */
+async function cameraPixels(page) {
+    return page.evaluate(() => {
+        const video = document.querySelector("video.handshape__video");
+        const side = 32;
+        const x = Math.floor((video.videoWidth - side) / 2);
+        const y = Math.floor((video.videoHeight - side) / 2);
+        const flat = document.createElement("canvas");
+        flat.width = side;
+        flat.height = side;
+        const context = flat.getContext("2d");
+        context.drawImage(video, x, y, side, side, 0, 0, side, side);
+        let canvas = 0;
+        for (const [i, value] of context
+            .getImageData(0, 0, side, side)
+            .data.entries()) {
+            canvas += i % 4 === 3 ? 0 : value;
+        }
+        const gl = document.createElement("canvas").getContext("webgl2");
+        if (!gl) {
+            return { canvas, webgl: null };
+        }
+        const texture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texImage2D(
+            gl.TEXTURE_2D,
+            0,
+            gl.RGBA,
+            gl.RGBA,
+            gl.UNSIGNED_BYTE,
+            video,
+        );
+        gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
+        gl.framebufferTexture2D(
+            gl.FRAMEBUFFER,
+            gl.COLOR_ATTACHMENT0,
+            gl.TEXTURE_2D,
+            texture,
+            0,
+        );
+        const pixels = new Uint8Array(side * side * 4);
+        gl.readPixels(x, y, side, side, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        let webgl = 0;
+        for (const [i, value] of pixels.entries()) {
+            webgl += i % 4 === 3 ? 0 : value;
+        }
+        return { canvas, webgl };
+    });
+}
+
 /** The start page's h1 (it also holds the phrase search). */
 export const HOME_H1 = "Svenskt teckenspråk, inspelat av människor";
 
@@ -1161,6 +1238,7 @@ export const JOURNEYS = [
                 ["/handalfabetet", (p) => h1(p, "Handalfabetet")],
                 ["/handalfabetet/ouml", (p) => h1(p, "Handalfabetet")],
                 ["/ova", (p) => h1(p, "Öva")],
+                ["/handform", (p) => h1(p, "Handform med kamera")],
                 ["/om", (p) => h1(p, "Om Tecken")],
                 ["/kallor", (p) => h1(p, "Källor och licenser")],
                 ["/tillganglighet", (p) => h1(p, "Tillgänglighet")],
@@ -1337,6 +1415,7 @@ export const JOURNEYS = [
                 "Lär dig handalfabetet",
                 "Stava ett ord",
                 "Öva i din egen takt",
+                "Jämför din handform",
             ]) {
                 await expect(page.getByRole("link", { name })).toBeVisible();
             }
@@ -1573,6 +1652,7 @@ export const JOURNEYS = [
     ...[
         ["/handalfabetet", "Handalfabetet"],
         ["/ova", "Öva"],
+        ["/handform", "Handform med kamera"],
         ["/om", "Om Tecken"],
         ["/kallor", "Källor och licenser"],
         ["/tillganglighet", "Tillgänglighet"],
@@ -1591,6 +1671,258 @@ export const JOURNEYS = [
             await expectCleanState(page, csp);
         },
     })),
+    {
+        name: "camera: nothing is loaded and no camera starts until the visitor asks",
+        async run({ page, csp }) {
+            await page.addInitScript(() => {
+                const devices = navigator.mediaDevices;
+                if (devices) {
+                    let calls = 0;
+                    devices.getUserMedia = async () => {
+                        calls += 1;
+                        throw new DOMException(
+                            "not in this test",
+                            "NotAllowedError",
+                        );
+                    };
+                    devices.cameraCalls = () => calls;
+                }
+            });
+            const heavy = [];
+            page.on("request", (r) => {
+                if (CAMERA_ASSETS.test(r.url())) {
+                    heavy.push(r.url());
+                }
+            });
+            await page.goto("/handform/b");
+            await expect(h1(page, "Handform med kamera")).toBeVisible();
+            await expect(
+                page.getByText("Bilden från kameran lämnar aldrig din enhet", {
+                    exact: false,
+                }),
+            ).toBeVisible();
+            await expect(
+                page.getByRole("button", { name: "Starta kameran" }),
+            ).toBeVisible();
+            await expect(page.getByText("Kameran är avstängd.")).toBeVisible();
+            // Letters made with a movement are not offered, and say why.
+            const letters = page.getByRole("navigation", {
+                name: "Bokstäver att jämföra",
+            });
+            await expect(
+                letters.getByRole("link", { name: "B" }),
+            ).toHaveAttribute("aria-current", "true");
+            await expect(letters.getByRole("link", { name: "Å" })).toHaveCount(
+                0,
+            );
+            await expect(letters).toContainText("tecknas med en rörelse");
+            await expectCleanState(page, csp);
+            expect(
+                await page.evaluate(
+                    () => navigator.mediaDevices?.cameraCalls?.() ?? 0,
+                ),
+            ).toBe(0);
+            expect(heavy).toEqual([]);
+        },
+    },
+    {
+        name: "camera: a refused camera is explained, and nothing is loaded",
+        async run({ page, csp }) {
+            await page.addInitScript(() => {
+                const devices = navigator.mediaDevices;
+                if (devices) {
+                    devices.getUserMedia = async () => {
+                        throw new DOMException("refused", "NotAllowedError");
+                    };
+                }
+            });
+            const heavy = [];
+            page.on("request", (r) => {
+                if (CAMERA_ASSETS.test(r.url())) {
+                    heavy.push(r.url());
+                }
+            });
+            await page.goto("/handform");
+            // Without WebGL 2 the camera is never asked for: that is said instead.
+            const asked = await hasWebGl2(page);
+            await page.getByRole("button", { name: "Starta kameran" }).click();
+            await expect(page.getByRole("alert")).toContainText(
+                asked
+                    ? "Webbläsaren fick inte använda kameran"
+                    : "kan inte köra handigenkänningen",
+            );
+            await expect(
+                page.getByRole("button", { name: "Starta kameran" }),
+            ).toBeVisible();
+            await expectCleanState(page, csp);
+            expect(heavy).toEqual([]);
+        },
+    },
+    {
+        name: "camera: a recorded letter as the camera is compared with its reference, in the browser only",
+        timeout: 120_000,
+        async run({ page, csp }) {
+            // The "camera" is the recording of B from content/, drawn into a
+            // canvas stream: the same input in every engine. It is the VP9
+            // WebM, not the H.264 MP4, which Playwright's Firefox cannot decode.
+            await page.addInitScript(() => {
+                const devices = navigator.mediaDevices;
+                if (!devices) {
+                    return;
+                }
+                devices.getUserMedia = async () => {
+                    const clip = document.createElement("video");
+                    clip.muted = true;
+                    clip.loop = true;
+                    clip.playsInline = true;
+                    clip.src = "/media/letter-b.webm";
+                    // What the fake camera got to, read back if the test fails.
+                    const state = {
+                        played: false,
+                        drawn: 0,
+                        size: "",
+                        error: "",
+                    };
+                    Object.assign(globalThis, { fakeCamera: state });
+                    try {
+                        await clip.play();
+                    } catch (error) {
+                        state.error = String(error);
+                        throw error;
+                    }
+                    state.played = true;
+                    state.size = `${clip.videoWidth}x${clip.videoHeight}`;
+                    const canvas = document.createElement("canvas");
+                    canvas.width = 720;
+                    canvas.height = 720;
+                    const context = canvas.getContext("2d");
+                    const draw = () => {
+                        context?.drawImage(clip, 0, 0);
+                        state.drawn += 1;
+                        requestAnimationFrame(draw);
+                    };
+                    draw();
+                    return canvas.captureStream(15);
+                };
+            });
+            // What the page logged, to explain a timeout in an engine that
+            // cannot be run locally.
+            const logged = [];
+            page.on("console", (m) => {
+                logged.push(`${m.type()}: ${m.text()}`);
+            });
+            page.on("pageerror", (e) => {
+                logged.push(`pageerror: ${e.message}`);
+            });
+            const requests = watchRequests(page);
+            const posts = [];
+            page.on("request", (r) => {
+                if (r.method() !== "GET") {
+                    posts.push(r.url());
+                }
+            });
+            await page.goto("/handform/b");
+            // The landmarker needs WebGL 2, which headless engines on a CI
+            // runner may lack: there the page must say so and load nothing.
+            const webgl = await hasWebGl2(page);
+            const heavy = [];
+            page.on("request", (r) => {
+                if (CAMERA_ASSETS.test(r.url())) {
+                    heavy.push(r.url());
+                }
+            });
+            // How far each camera asset got, read back if the test fails.
+            const loads = [];
+            page.on("requestfinished", async (r) => {
+                if (CAMERA_ASSETS.test(r.url())) {
+                    const response = await r.response();
+                    loads.push(`${response?.status()} ${r.url()}`);
+                }
+            });
+            page.on("requestfailed", (r) => {
+                if (CAMERA_ASSETS.test(r.url())) {
+                    loads.push(`failed (${r.failure()?.errorText}) ${r.url()}`);
+                }
+            });
+            await page.getByRole("button", { name: "Starta kameran" }).click();
+            if (!webgl) {
+                await expect(page.getByRole("alert")).toContainText(
+                    "kan inte köra handigenkänningen",
+                );
+                await expect(
+                    page.getByRole("button", { name: "Starta kameran" }),
+                ).toBeVisible();
+                await expectCleanState(page, csp);
+                expect(heavy).toEqual([]);
+                return;
+            }
+            const score = page.getByText(/^Likhet med referensen: \d+ %/u);
+            let pixels = null;
+            try {
+                // Loading the model can take a while on a slow runner.
+                await expect(
+                    page.locator(".handshape__placeholder"),
+                ).toHaveCount(0, { timeout: 90_000 });
+                pixels = await cameraPixels(page);
+                if (pixels.canvas > 0 && pixels.webgl === 0) {
+                    // The engine gives WebGL, and so the model, a black
+                    // picture: no hand can be found, and the page must say
+                    // so rather than guess.
+                    await expect(
+                        page.getByText(/^Ingen hand syns/u),
+                    ).toBeVisible();
+                } else {
+                    await expect(score).toBeVisible({ timeout: 60_000 });
+                }
+            } catch (error) {
+                const shown = await page.locator("main").textContent();
+                const camera = await page.evaluate(() =>
+                    JSON.stringify(globalThis.fakeCamera ?? null),
+                );
+                const video = await page.evaluate(() => {
+                    const v = document.querySelector("video.handshape__video");
+                    return JSON.stringify(
+                        v && {
+                            stream: v.srcObject !== null,
+                            paused: v.paused,
+                            readyState: v.readyState,
+                            time: v.currentTime,
+                            size: `${v.videoWidth}x${v.videoHeight}`,
+                        },
+                    );
+                });
+                const read = JSON.stringify(pixels);
+                const assets = [
+                    ...heavy.map((u) => `requested ${u}`),
+                    ...loads,
+                ].join("\n");
+                throw new Error(
+                    `${error.message}\n\nThe page showed:\n${shown}\n\nThe fake camera: ${camera}\n\nThe page's video: ${video}\n\nThe camera through a 2D canvas and WebGL: ${read}\n\nThe camera assets:\n${assets}\n\nIt logged:\n${logged.join("\n")}`,
+                    { cause: error },
+                );
+            }
+            await expect(
+                page.getByRole("button", { name: "Stäng av kameran" }),
+            ).toBeVisible();
+            await expectCleanState(page, csp);
+            await page.getByRole("button", { name: "Jämför nu" }).click();
+            await expect(page.getByRole("status")).toContainText(
+                /(\d+ % likt referensen för B|Ingen hand syns)/u,
+            );
+            await page
+                .getByRole("button", { name: "Stäng av kameran" })
+                .click();
+            await expect(page.getByRole("status")).toHaveText(
+                "Kameran är avstängd.",
+            );
+            await expect(page.locator(".handshape__video")).toHaveJSProperty(
+                "srcObject",
+                null,
+            );
+            expect(requests.offOrigin()).toEqual([]);
+            expect(posts).toEqual([]);
+        },
+    },
 ];
 
 /**

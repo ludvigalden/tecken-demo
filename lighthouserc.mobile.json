@@ -6,6 +6,7 @@
                 "https://127.0.0.1:8443/fingerstavning",
                 "https://127.0.0.1:8443/handalfabetet",
                 "https://127.0.0.1:8443/ova",
+                "https://127.0.0.1:8443/handform",
                 "https://127.0.0.1:8443/kallor"
             ],
             "numberOfRuns": 3,
@@ -16,7 +17,7 @@
         "assert": {
             "assertMatrix": [
                 {
-                    "matchingUrlPattern": "https://127\\.0\\.0\\.1:8443/(fingerstavning|handalfabetet|ova)?$",
+                    "matchingUrlPattern": "https://127\\.0\\.0\\.1:8443/(fingerstavning|handalfabetet|ova|handform)?$",
                     "assertions": {
                         "categories:performance": [
                             "error",
