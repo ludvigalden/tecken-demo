@@ -35,7 +35,6 @@ provider "azurerm" {
 
   resource_providers_to_register = [
     "Microsoft.App",
-    "Microsoft.ContainerRegistry",
     "Microsoft.ManagedIdentity",
     "Microsoft.Storage",
   ]
@@ -120,16 +119,11 @@ resource "azuread_application_federated_identity_credential" "production_ids" {
   subject        = "repo:${var.github_owner}@${var.github_owner_id}/${var.github_repository_name}@${var.github_repository_id}:environment:production"
 }
 
-# The deploy identity pushes images and updates the container app, nothing
-# more: both roles are scoped to the application resource group.
+# The deploy identity updates the container app, nothing more: its one role
+# is scoped to the application resource group. Images go to the GitHub
+# Container Registry with the workflow's own token.
 resource "azurerm_role_assignment" "cd_container_apps" {
   scope                = azurerm_resource_group.app.id
   role_definition_name = "Container Apps Contributor"
-  principal_id         = azuread_service_principal.cd.object_id
-}
-
-resource "azurerm_role_assignment" "cd_acr_push" {
-  scope                = azurerm_resource_group.app.id
-  role_definition_name = "AcrPush"
   principal_id         = azuread_service_principal.cd.object_id
 }

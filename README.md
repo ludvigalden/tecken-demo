@@ -47,16 +47,16 @@ Raden ovan räknas fram ur `content/` och kontrolleras i CI
 
 ## Teknik
 
-| Del               | Teknik                                                                            |
-| ----------------- | --------------------------------------------------------------------------------- |
-| Webbapp           | Vue 3, TypeScript, Pinia, vue-router, vue-i18n (förkompilerad)                    |
-| Komponenter       | FKUI, Försäkringskassans designsystem med öppen källkod                           |
-| Eget designsystem | `@ludvigalden-demo/tecken-design-system`: tokens och domänkomponenter             |
-| Server och API    | Node.js, Hono, zod, OpenAPI                                                       |
-| Kontrakt          | `@ludvigalden-demo/tecken-contracts`: zod-scheman och JSON Schema                 |
-| Monorepo          | npm workspaces och Lerna                                                          |
-| Tester            | Vitest, Playwright, axe-core, Lighthouse CI, size-limit                           |
-| Driftmiljö        | Azure Container Apps (skalar till noll), avbild i privat Azure Container Registry |
+| Del               | Teknik                                                                      |
+| ----------------- | --------------------------------------------------------------------------- |
+| Webbapp           | Vue 3, TypeScript, Pinia, vue-router, vue-i18n (förkompilerad)              |
+| Komponenter       | FKUI, Försäkringskassans designsystem med öppen källkod                     |
+| Eget designsystem | `@ludvigalden-demo/tecken-design-system`: tokens och domänkomponenter       |
+| Server och API    | Node.js, Hono, zod, OpenAPI                                                 |
+| Kontrakt          | `@ludvigalden-demo/tecken-contracts`: zod-scheman och JSON Schema           |
+| Monorepo          | npm workspaces och Lerna                                                    |
+| Tester            | Vitest, Playwright, axe-core, Lighthouse CI, size-limit                     |
+| Driftmiljö        | Azure Container Apps (skalar till noll), avbild i GitHub Container Registry |
 
 ## Katalogstruktur
 

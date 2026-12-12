@@ -1,6 +1,7 @@
 name: Deploy
 
-# Builds the production image, pushes it to the private registry, points
+# Builds the production image, pushes it to the GitHub Container Registry
+# (public, so the container app pulls it anonymously), points
 # the container app at the new digest and runs the live browser smoke
 # against the deployed URL. Runs on every push to main and on demand.
 # Authentication is OpenID Connect into Entra: no cloud secret exists.
@@ -32,12 +33,14 @@ jobs:
         permissions:
             contents: read
             id-token: write
+            packages: write
         outputs:
             url: ${{ steps.app.outputs.url }}
         env:
             RESOURCE_GROUP: ${{ vars.TECKEN_RESOURCE_GROUP }}
             CONTAINER_APP: ${{ vars.TECKEN_CONTAINER_APP }}
-            REGISTRY: ${{ vars.TECKEN_REGISTRY }}
+            # The repository's own package; ghcr.io wants the name in lower case.
+            IMAGE_REPO: ghcr.io/ludvigalden/tecken-demo
             PUBLIC_URL: ${{ vars.TECKEN_PUBLIC_URL }}
         steps:
             - name: Record start
@@ -53,7 +56,6 @@ jobs:
                   : "${AZURE_SUBSCRIPTION_ID:?production must set AZURE_SUBSCRIPTION_ID}"
                   : "${RESOURCE_GROUP:?production must set TECKEN_RESOURCE_GROUP}"
                   : "${CONTAINER_APP:?production must set TECKEN_CONTAINER_APP}"
-                  : "${REGISTRY:?production must set TECKEN_REGISTRY}"
               # v7.0.1
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
               # v3.1.0
@@ -65,21 +67,39 @@ jobs:
             - name: Build and push the image
               id: image
               run: |
-                  az acr login --name "${REGISTRY%%.*}"
-                  IMAGE="$REGISTRY/tecken:${GITHUB_SHA}"
+                  echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+                  IMAGE="$IMAGE_REPO:${GITHUB_SHA}"
                   docker build \
                       --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+                      --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
                       -t "$IMAGE" .
                   docker push "$IMAGE"
                   DIGEST="$(docker image inspect "$IMAGE" --format '{{index .RepoDigests 0}}')"
                   echo "digest=${DIGEST##*@}" >> "$GITHUB_OUTPUT"
                   echo "image: ${DIGEST}" >> "$GITHUB_STEP_SUMMARY"
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            - name: Require the image to be publicly pullable
+              # The container app holds no registry credential. A package
+              # ghcr.io created as private would leave the new revision
+              # unable to pull, so the deploy stops here instead, before
+              # the live app is touched.
+              run: |
+                  TOKEN="$(curl -s "https://ghcr.io/token?scope=repository:${IMAGE_REPO#ghcr.io/}:pull" | jq -r '.token // empty' || true)"
+                  CODE="$(curl -s -o /dev/null -w '%{http_code}' \
+                      -H "Authorization: Bearer ${TOKEN}" \
+                      -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.manifest.v1+json' \
+                      "https://ghcr.io/v2/${IMAGE_REPO#ghcr.io/}/manifests/${{ steps.image.outputs.digest }}")"
+                  if [ "$CODE" != 200 ]; then
+                      echo "the image is not anonymously pullable (HTTP ${CODE}): set the ghcr.io package tecken-demo to public" >&2
+                      exit 1
+                  fi
             - name: Point the container app at the new digest
               run: |
                   az containerapp update \
                       --name "$CONTAINER_APP" \
                       --resource-group "$RESOURCE_GROUP" \
-                      --image "$REGISTRY/tecken@${{ steps.image.outputs.digest }}" \
+                      --image "$IMAGE_REPO@${{ steps.image.outputs.digest }}" \
                       --output none
             - name: Wait for the new revision to serve
               id: app
@@ -90,7 +110,7 @@ jobs:
                   # The public URL is the custom domain when one is bound;
                   # readiness is checked on the app's own hostname.
                   echo "url=${PUBLIC_URL:-https://${FQDN}}" >> "$GITHUB_OUTPUT"
-                  WANT="$REGISTRY/tecken@${{ steps.image.outputs.digest }}"
+                  WANT="$IMAGE_REPO@${{ steps.image.outputs.digest }}"
                   STATUS=none
                   for _ in $(seq 1 30); do
                       QUERY="[?properties.active && properties.template.containers[0].image=='${WANT}']"

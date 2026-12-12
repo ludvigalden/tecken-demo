@@ -49,16 +49,16 @@ The line above is computed from `content/` and checked in CI
 
 ## Technology
 
-| Part              | Technology                                                                         |
-| ----------------- | ---------------------------------------------------------------------------------- |
-| Web app           | Vue 3, TypeScript, Pinia, vue-router, vue-i18n (precompiled)                       |
-| Components        | FKUI, the open-source design system from Försäkringskassan                         |
-| Own design system | `@ludvigalden-demo/tecken-design-system`: tokens, domain components                |
-| Server and API    | Node.js, Hono, zod, OpenAPI                                                        |
-| Contracts         | `@ludvigalden-demo/tecken-contracts`: zod schemas and JSON Schema                  |
-| Monorepo          | npm workspaces and Lerna                                                           |
-| Tests             | Vitest, Playwright, axe-core, Lighthouse CI, size-limit                            |
-| Hosting           | Azure Container Apps (scales to zero), image in a private Azure Container Registry |
+| Part              | Technology                                                                    |
+| ----------------- | ----------------------------------------------------------------------------- |
+| Web app           | Vue 3, TypeScript, Pinia, vue-router, vue-i18n (precompiled)                  |
+| Components        | FKUI, the open-source design system from Försäkringskassan                    |
+| Own design system | `@ludvigalden-demo/tecken-design-system`: tokens, domain components           |
+| Server and API    | Node.js, Hono, zod, OpenAPI                                                   |
+| Contracts         | `@ludvigalden-demo/tecken-contracts`: zod schemas and JSON Schema             |
+| Monorepo          | npm workspaces and Lerna                                                      |
+| Tests             | Vitest, Playwright, axe-core, Lighthouse CI, size-limit                       |
+| Hosting           | Azure Container Apps (scales to zero), image in the GitHub Container Registry |
 
 ## Layout
 

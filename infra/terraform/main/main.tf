@@ -2,31 +2,10 @@ data "azurerm_resource_group" "app" {
   name = "${var.prefix}-rg"
 }
 
-locals {
-  # Registry names are global and alphanumeric.
-  registry_name = "${replace(var.prefix, "-", "")}acr"
-}
-
-# Private image registry. The container app pulls with its managed identity,
-# and no registry password exists anywhere.
-resource "azurerm_container_registry" "acr" {
-  name                = local.registry_name
-  resource_group_name = data.azurerm_resource_group.app.name
-  location            = data.azurerm_resource_group.app.location
-  sku                 = "Basic"
-  admin_enabled       = false
-}
-
 resource "azurerm_user_assigned_identity" "app" {
   name                = "${var.prefix}-app-id"
   resource_group_name = data.azurerm_resource_group.app.name
   location            = data.azurerm_resource_group.app.location
-}
-
-resource "azurerm_role_assignment" "app_acr_pull" {
-  scope                = azurerm_container_registry.acr.id
-  role_definition_name = "AcrPull"
-  principal_id         = azurerm_user_assigned_identity.app.principal_id
 }
 
 resource "azurerm_container_app_environment" "env" {
@@ -44,7 +23,8 @@ resource "azurerm_container_app_environment" "env" {
 
 # One Node process serves the app, the media and the API. Consumption plan,
 # scaled to zero when idle: the first request after a pause waits for a
-# container start.
+# container start. The image is public in the GitHub Container Registry, so
+# the app pulls it anonymously and no registry resource exists in Azure.
 resource "azurerm_container_app" "app" {
   name                         = "${var.prefix}-app"
   container_app_environment_id = azurerm_container_app_environment.env.id
@@ -57,14 +37,15 @@ resource "azurerm_container_app" "app" {
     identity_ids = [azurerm_user_assigned_identity.app.id]
   }
 
-  registry {
-    server   = azurerm_container_registry.acr.login_server
-    identity = azurerm_user_assigned_identity.app.id
-  }
-
   template {
     min_replicas = 0
     max_replicas = 1
+
+    # A replica is billed at the active rate until the cooldown after its
+    # last request ends. The default is 300 s; a crawler that visits every
+    # few minutes would keep the app warm around the clock. One minute
+    # still covers a visitor's next click.
+    cooldown_period_in_seconds = 60
 
     container {
       name   = "tecken"
@@ -99,6 +80,4 @@ resource "azurerm_container_app" "app" {
     # Deployments replace the image; Terraform owns the shape around it.
     ignore_changes = [template[0].container[0].image]
   }
-
-  depends_on = [azurerm_role_assignment.app_acr_pull]
 }
