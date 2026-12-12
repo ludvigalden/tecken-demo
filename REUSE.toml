@@ -27,3 +27,21 @@ path = "CODE_OF_CONDUCT.md"
 precedence = "override"
 SPDX-FileCopyrightText = "Contributor Covenant contributors"
 SPDX-License-Identifier = "LicenseRef-Contributor-Covenant"
+
+# The camera practice's hand model: MediaPipe Hand Landmarker
+# (hand_landmarker.task, float16, version 1), unchanged from Google's
+# release. Its model card states Apache License 2.0.
+[[annotations]]
+path = "apps/web/src/handshape/hand_landmarker.task"
+precedence = "override"
+SPDX-FileCopyrightText = "Google LLC"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Reference handshapes computed from LittleGun's recordings of the Swedish
+# manual alphabet (Wikimedia Commons), so they carry the recordings'
+# licence. Written by tools/handshapes.
+[[annotations]]
+path = "apps/web/src/handshape/references.json"
+precedence = "override"
+SPDX-FileCopyrightText = "LittleGun (recordings, Wikimedia Commons); 2026 Ludvig Aldén (derived landmarks)"
+SPDX-License-Identifier = "CC-BY-SA-3.0"

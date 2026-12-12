@@ -17,7 +17,7 @@ FROM node:24-alpine@sha256:8a32c8cf649a49915a66e81e7a609223c708d0adabf288ee3f407
 LABEL org.opencontainers.image.title="tecken" \
       org.opencontainers.image.description="Recorded Swedish Sign Language for everyday phrases, with provenance shown before play." \
       org.opencontainers.image.source="https://github.com/ludvigalden/tecken-demo" \
-      org.opencontainers.image.licenses="MIT AND CC-BY-4.0 AND CC-BY-SA-3.0 AND CC-BY-3.0"
+      org.opencontainers.image.licenses="MIT AND CC-BY-4.0 AND CC-BY-SA-3.0 AND CC-BY-3.0 AND Apache-2.0"
 ENV NODE_ENV=production \
     TECKEN_ROOT=/app
 WORKDIR /app
