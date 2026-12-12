@@ -8,7 +8,7 @@ import { test, expect } from "@playwright/test";
 import { JOURNEYS, armCspCollector } from "../app/journeys.mjs";
 
 const CSP =
-    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests";
+    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests";
 
 const EXPECTED_HEADERS = {
     "content-security-policy": CSP,
