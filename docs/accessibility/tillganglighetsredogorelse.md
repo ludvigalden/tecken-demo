@@ -36,6 +36,17 @@ tjänsten som delvis förenlig.
   information går förlorad för den som inte ser texten. Det du har
   övat på sparas bara i din webbläsare och kan raderas med knappen
   ”Glöm det jag har övat på”.
+- **Kameraövningen kräver en kamera och en hand att visa.** Sidan
+  Handform jämför din handform med en inspelad bokstav. Den som inte kan
+  eller vill använda kameran går miste om jämförelsen, men samma
+  bokstäver finns som klipp på sidan Handalfabetet och i övningarna.
+  Kameran startar bara när du trycker på knappen, bilden behandlas i
+  webbläsaren och skickas eller sparas aldrig. Resultatet visas som text
+  och läses upp med knappen ”Jämför nu”. Det är en likhet med en enda
+  inspelning, inget omdöme om korrekt teckenspråk, och bokstäver som
+  tecknas med en rörelse (Å, Ä, Ö) kan inte jämföras. Övningen kräver
+  WebGL 2 i webbläsaren; saknas det säger sidan det och startar inte
+  kameran.
 - **Lång laddningstid på långsamma mobilnät.** På en simulerad långsam
   mobilanslutning tar det runt 2,5 sekunder innan sidans text visas, och
   på sidan Källor runt 3 sekunder.

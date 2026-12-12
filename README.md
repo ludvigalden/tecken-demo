@@ -40,6 +40,13 @@ samtycke eller juridik.
 - **Öva:** flervalsfrågor och kort att vända, för bokstäverna, tecknen
   eller båda. Det du har övat på sparas bara i din webbläsare
   (`localStorage`), och det du inte kunde kommer tillbaka först.
+- **Handform med kamera:** om du själv startar kameran jämförs din
+  handform med en inspelad bokstav, med MediaPipes handigenkänning som
+  körs i webbläsaren. Bilden skickas och sparas aldrig. Resultatet är en
+  likhet med en enda inspelning, inget omdöme om korrekt teckenspråk.
+  Bokstäver som tecknas med en rörelse (Å, Ä, Ö) jämförs inte.
+  Handigenkänningen kräver WebGL 2; utan det förklarar sidan varför och
+  startar inte kameran.
 
 ## Innehåll
 
@@ -131,7 +138,8 @@ täcker hör inte hemma i förrådet.
   typer för yttrandeposten) och `design-system` (tokens och
   domänkomponenter).
 - `tools/` innehåller verktyg som körs vid byggtid eller i CI och aldrig
-  levereras: `media-pipeline`, `icons` och skripten i `tools/ci`.
+  levereras: `media-pipeline`, `icons`, `handshapes` och skripten i
+  `tools/ci`.
 - `tests/` innehåller webbläsarsviterna som spänner över arbetsytor,
   deras Playwright-konfiguration och skriptet som skapar testcertifikatet
   för lokal TLS.
@@ -170,6 +178,11 @@ korrekt.
   verifierade sidtitlarna i `link-outs.json`, och
   `tools/ci/check-media-count.mjs` kontrollerar antalet filer mot
   manifestet.
+- **Referenshandformer:** `tools/handshapes` (`npm run references`)
+  skriver `apps/web/src/handshape/references.json` ur bokstavsklippen i
+  `content/media` med samma modell som webbläsaren kör. Verktyget kräver
+  ffmpeg och Chromium och körs för hand; filen bär klippens och modellens
+  SHA-256, och ett enhetstest fäller bygget om de inte längre stämmer.
 - **Skärmbilder av lägen:** webbläsarsviten (`tests/app/journeys.mjs`)
   skriver `docs/design/states/*.png` när den körs med
   `TECKEN_WRITE_STATES=1`. CI jämför inte bilderna; CI kör samma flöden
@@ -217,6 +230,7 @@ namnger källorna så som deras licenser kräver.
 | `apps/web/src/locales`    | översättningar, en fil per språk                                                                                                                |
 | `apps/web/src/styles`     | stilmallar: appskalet, delmängder av tredjepartsbibliotek och ruttstilmallar som vyerna importerar, så att de laddas med ruttens chunk          |
 | `apps/web/src/generated`  | genererade filer                                                                                                                                |
+| `apps/web/src/handshape`  | kameraövningens jämförelse, handmodell och referenshandformer                                                                                   |
 
 ### Tester
 
@@ -285,6 +299,10 @@ ta en stund.
   3.0 eller CC BY 3.0. Att koda om ett klipp gör det inte till ett nytt
   verk, så licensen och upphovet följer med varje kopia.
 - **Textning och yttrandeposter:** CC BY 4.0, © 2026 Ludvig Aldén.
+- **Referenshandformerna** (`apps/web/src/handshape/references.json`)
+  är beräknade ur LittleGuns klipp och har deras licens, CC BY-SA 3.0.
+- **Handmodellen** (`hand_landmarker.task`) från Google MediaPipe:
+  Apache 2.0, oförändrad.
 
 Varje fil har sin licens angiven enligt [REUSE](https://reuse.software/),
 se [REUSE.toml](REUSE.toml) och `content/media/REUSE.toml`.
@@ -294,6 +312,7 @@ se [REUSE.toml](REUSE.toml) och `content/media/REUSE.toml`.
 - **Spread the Sign** för de flesta inspelade fraserna och tecknen.
 - **MSLink** för tecknet ”hej”.
 - **LittleGun** för det svenska handalfabetet.
+- **Google MediaPipe** för handigenkänningen i kameraövningen.
 - **Wikimedia Commons**, där alla klipp finns med öppna licenser, och
   Wikimedia Sverige, som arbetar för fri kunskap på svenska.
 - **Svenskt teckenspråkslexikon** (Stockholms universitet), som Tecken
