@@ -300,6 +300,47 @@ function watchLexiconMedia(page) {
     return hits;
 }
 
+// The practice journey's camera: a held frame of the recording of B, drawn
+// into a canvas stream. A still image, because Playwright's WebKit on Linux
+// plays the recording but draws it into a canvas as black. It is decoded
+// from its bytes, so the page's CSP is not involved. It runs in the page.
+function installFakeCamera(bytes) {
+    const devices = navigator.mediaDevices;
+    if (!devices) {
+        return;
+    }
+    Object.assign(globalThis, { fakeCameraInstalled: true });
+    devices.getUserMedia = async () => {
+        // What the fake camera got to, read back if the test fails.
+        const state = { drawn: 0, size: "", error: "" };
+        Object.assign(globalThis, { fakeCamera: state });
+        let still;
+        try {
+            still = await createImageBitmap(
+                new Blob([new Uint8Array(bytes)], {
+                    type: "image/webp",
+                }),
+            );
+        } catch (error) {
+            state.error = String(error);
+            throw error;
+        }
+        state.size = `${still.width}x${still.height}`;
+        const canvas = document.createElement("canvas");
+        canvas.width = still.width;
+        canvas.height = still.height;
+        const context = canvas.getContext("2d");
+        const draw = () => {
+            context?.drawImage(still, 0, 0);
+            state.drawn += 1;
+            requestAnimationFrame(draw);
+        };
+        draw();
+        Object.assign(globalThis, { fakeCameraCanvas: canvas });
+        return canvas.captureStream(15);
+    };
+}
+
 /**
  * Records every request the page makes. `offOrigin()` lists those that did
  * not go to the page's own origin: the local server in the browser suite,
@@ -1762,50 +1803,14 @@ export const JOURNEYS = [
         name: "camera: a recorded letter as the camera is compared with its reference, in the browser only",
         timeout: 120_000,
         async run({ page, csp }) {
-            // The "camera" is a held frame of the recording of B, drawn into
-            // a canvas stream. A still image, because Playwright's WebKit on
-            // Linux plays the recording but draws it into a canvas as black.
-            // It is decoded from its bytes, so the page's CSP is not involved.
+            // The "camera" is a held frame of the recording of B
+            // (installFakeCamera).
             const held = [
                 ...readFileSync(
                     join(import.meta.dirname, "../fixtures/letter-b-held.webp"),
                 ),
             ];
-            await page.addInitScript((bytes) => {
-                const devices = navigator.mediaDevices;
-                if (!devices) {
-                    return;
-                }
-                devices.getUserMedia = async () => {
-                    // What the fake camera got to, read back if the test fails.
-                    const state = { drawn: 0, size: "", error: "" };
-                    Object.assign(globalThis, { fakeCamera: state });
-                    let still;
-                    try {
-                        still = await createImageBitmap(
-                            new Blob([new Uint8Array(bytes)], {
-                                type: "image/webp",
-                            }),
-                        );
-                    } catch (error) {
-                        state.error = String(error);
-                        throw error;
-                    }
-                    state.size = `${still.width}x${still.height}`;
-                    const canvas = document.createElement("canvas");
-                    canvas.width = still.width;
-                    canvas.height = still.height;
-                    const context = canvas.getContext("2d");
-                    const draw = () => {
-                        context?.drawImage(still, 0, 0);
-                        state.drawn += 1;
-                        requestAnimationFrame(draw);
-                    };
-                    draw();
-                    Object.assign(globalThis, { fakeCameraCanvas: canvas });
-                    return canvas.captureStream(15);
-                };
-            }, held);
+            await page.addInitScript(installFakeCamera, held);
             // What the page logged, to explain a timeout in an engine that
             // cannot be run locally.
             const logged = [];
@@ -1823,6 +1828,16 @@ export const JOURNEYS = [
                 }
             });
             await page.goto("/handform/b");
+            // WebKit now and then loads the page without the init script's
+            // fake in place, and the page then asks the real camera, which a
+            // headless engine denies. Install it before the camera starts.
+            const installed = await page.evaluate(
+                () => globalThis.fakeCameraInstalled === true,
+            );
+            if (!installed) {
+                logged.push("test: the fake camera was installed after load");
+                await page.evaluate(installFakeCamera, held);
+            }
             // The landmarker needs WebGL 2, which headless engines on a CI
             // runner may lack: there the page must say so and load nothing.
             const webgl = await hasWebGl2(page);
