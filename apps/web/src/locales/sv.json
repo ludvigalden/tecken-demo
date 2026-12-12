@@ -14,7 +14,8 @@
         "practice": "Öva",
         "about": "Om",
         "sources": "Källor",
-        "accessibility": "Tillgänglighet"
+        "accessibility": "Tillgänglighet",
+        "handshape": "Handform"
     },
     "lookup": {
         "heading": "Svenskt teckenspråk, inspelat av människor",
@@ -70,7 +71,8 @@
         "limits": [
             "Tecken översätter ingenting och genererar ingenting. Den visar bara inspelningar som redan finns.",
             "Den ersätter inte en teckenspråkstolk.",
-            "Den innehåller inga fraser om hälsa, nödsituationer, samtycke eller juridik."
+            "Den innehåller inga fraser om hälsa, nödsituationer, samtycke eller juridik.",
+            "Sidan Handform kan jämföra din hand med en inspelad bokstav, men bara om du själv startar kameran. Bilden behandlas i din webbläsare och skickas eller sparas aldrig. Jämförelsen gäller bara handformen och är inget omdöme om korrekt teckenspråk."
         ],
         "stanceHeading": "Hållning",
         "stance": "Tecken följer Dövas världsförbunds (WFD) och WASLI:s hållning: maskinell översättning och avatarer ersätter inte döva tecknare eller tolkar. Därför används här bara inspelningar av människor.",
@@ -111,6 +113,10 @@
             "practice": {
                 "title": "Öva i din egen takt",
                 "body": "Se ett klipp och välj vad det betyder, eller använd teckenkort. Det du inte kan än kommer tillbaka oftare."
+            },
+            "camera": {
+                "title": "Jämför din handform",
+                "body": "Om du vill: starta kameran och se hur lik din hand är en inspelad bokstav. Bilden lämnar aldrig din enhet."
             }
         },
         "stats": {
@@ -175,7 +181,9 @@
         "practiceLink": "Öva på handalfabetet",
         "practiceBody": "Se en bokstav tecknas och välj vilken det är. De du inte kan än kommer tillbaka oftare.",
         "spellLink": "Stava ett ord",
-        "spellBody": "Se ett namn eller ett ord stavas bokstav för bokstav."
+        "spellBody": "Se ett namn eller ett ord stavas bokstav för bokstav.",
+        "cameraLink": "Jämför din handform",
+        "cameraBody": "Med kameran, om du vill. Bilden lämnar aldrig din enhet."
     },
     "practice": {
         "heading": "Öva",
@@ -231,5 +239,68 @@
         "repeatHeading": "Titta på dem igen",
         "again": "Öva igen",
         "change": "Välj något annat"
+    },
+    "handshape": {
+        "heading": "Handform med kamera",
+        "lead": "Jämför din hand med handformen i en inspelad bokstav. Kameran är avstängd tills du själv startar den.",
+        "factsHeading": "Bra att veta innan du startar",
+        "facts": {
+            "local": "Bilden från kameran lämnar aldrig din enhet. Allt räknas ut i webbläsaren, och inget sparas eller skickas.",
+            "shapeOnly": "Bara handformen jämförs: hur fingrarna är böjda, hur de spretar, var tummen ligger och ungefär åt vilket håll handen pekar och vänds. Rörelse, placering och munrörelser ingår inte.",
+            "notCorrect": "Resultatet säger hur lik din hand är en enda inspelning av en tecknare. Det säger inte om du tecknar rätt. Svenskt teckenspråk lär du dig bäst av döva tecknare.",
+            "download": "När du startar hämtas ett program för handigenkänning från den här webbplatsen, ungefär 9 MB. Webbläsaren sparar det, så det hämtas bara en gång."
+        },
+        "referenceEyebrow": "Referens",
+        "cameraHeading": "Din hand",
+        "off": "Kameran är avstängd.",
+        "starting": "Startar kameran och laddar handigenkänningen …",
+        "started": "Kameran är på. Håll upp handen framför kameran.",
+        "stopped": "Kameran är avstängd.",
+        "start": "Starta kameran",
+        "stop": "Stäng av kameran",
+        "compareNow": "Jämför nu",
+        "noHand": "Ingen hand syns. Håll upp handen framför kameran.",
+        "similarity": "Likhet med referensen: {percent} %",
+        "summary": "{percent} % likt referensen för {letter}, {band}.",
+        "allClose": "Alla fingrar är nära referensen.",
+        "bands": {
+            "high": "mycket likt",
+            "middle": "ganska likt",
+            "low": "inte så likt"
+        },
+        "fingers": {
+            "thumb": "Tummen",
+            "index": "Pekfingret",
+            "middle": "Långfingret",
+            "ring": "Ringfingret",
+            "pinky": "Lillfingret"
+        },
+        "verdicts": {
+            "close": "nära referensen",
+            "bend-more": "böj mer",
+            "straighten": "sträck mer"
+        },
+        "tips": {
+            "bend-more": "{finger}: böj mer.",
+            "straighten": "{finger}: sträck mer.",
+            "orientation": "Vrid handen som i klippet."
+        },
+        "problems": {
+            "denied": "Webbläsaren fick inte använda kameran, så inget har startats och inget har lämnat din enhet. Vill du prova igen kan du tillåta kameran för den här sidan i webbläsarens inställningar.",
+            "none": "Ingen kamera gick att starta. Kontrollera att en kamera är ansluten och inte används av ett annat program.",
+            "unsupported": "Den här webbläsaren kan inte ge sidan tillgång till en kamera.",
+            "webgl": "Den här webbläsaren kan inte köra handigenkänningen, eftersom WebGL är avstängt eller saknas. Kameran har inte startats.",
+            "picture": "Kameran startade men gav ingen bild, så den stängdes av. Kontrollera att den inte används av ett annat program och försök igen.",
+            "model": "Handigenkänningen gick inte att ladda, så kameran stängdes av. Försök igen senare."
+        },
+        "lettersHeading": "Välj en bokstav",
+        "lettersLabel": "Bokstäver att jämföra",
+        "notJudgeable": "{letters} tecknas med en rörelse och kan inte jämföras med en enda bild, så de finns inte här.",
+        "movingLetter": "{letter} tecknas med en rörelse och kan inte jämföras med en enda bild. Här visas {fallback} i stället.",
+        "orientation": {
+            "label": "Handens riktning",
+            "close": "nära referensen",
+            "off": "vrid handen som i klippet"
+        }
     }
 }

@@ -1,0 +1,142 @@
+/* The camera handshape page (/handform). Imported by its view, so it
+ * loads only with that route. Semantic tokens only. */
+
+.handshape {
+    display: grid;
+    gap: var(--tecken-space-200);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    margin-bottom: var(--tecken-space-200);
+}
+
+@media (width >= 60rem) {
+    .handshape {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+.handshape__facts {
+    margin-bottom: var(--tecken-space-200);
+}
+
+.handshape__fact-list {
+    margin: 0;
+    padding-left: var(--tecken-space-150);
+    max-width: var(--tecken-size-measure);
+}
+
+.handshape__fact-list > li + li {
+    margin-top: var(--tecken-space-50);
+}
+
+.handshape__reference,
+.handshape__camera {
+    display: grid;
+    gap: var(--tecken-space-100);
+    min-width: 0;
+}
+
+/* The grid's gap is the rhythm; children carry no margins of their own. */
+.handshape__reference > *,
+.handshape__camera > * {
+    margin: 0;
+}
+
+/* The same 4:3 box as the reference clip, so the two sit level. */
+.handshape__stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    border-radius: var(--tecken-radius-large);
+    background: var(--tecken-surface-inverted);
+}
+
+.handshape__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+    /* A mirror view: moving the hand right moves it right on screen. */
+    transform: scaleX(-1);
+}
+
+/*
+ * Covers the video until it shows the camera. The video itself is never
+ * hidden: WebKit gives a hidden video no frames, so it would never start.
+ */
+.handshape__placeholder {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    background: var(--tecken-surface-inverted);
+    padding: var(--tecken-space-100);
+    color: var(--tecken-text-inverted);
+    text-align: center;
+}
+
+.handshape__problem {
+    padding: var(--tecken-space-100);
+    border-left: var(--tecken-size-rule-strong) solid var(--tecken-status-unsupported);
+    background: var(--tecken-surface-muted);
+}
+
+.handshape__result {
+    display: grid;
+    gap: var(--tecken-space-50);
+}
+
+.handshape__score {
+    margin: 0;
+    font-size: var(--tecken-font-size-lg);
+    font-weight: var(--tecken-font-weight-bold);
+}
+
+.handshape__band {
+    display: block;
+    font-size: var(--tecken-font-size-md);
+    font-weight: var(--tecken-font-weight-normal);
+    color: var(--tecken-text-secondary);
+}
+
+.handshape__fingers {
+    display: grid;
+    gap: var(--tecken-space-25);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Each row is marked by a dot, green where the finger is close to the
+ * reference, rather than a bar down every row. */
+.handshape__fingers > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--tecken-space-50);
+    padding-block: var(--tecken-space-25);
+}
+
+.handshape__fingers > li::before {
+    content: "";
+    flex: none;
+    width: var(--tecken-space-50);
+    height: var(--tecken-space-50);
+    border-radius: var(--tecken-radius-pill);
+    background: var(--tecken-border-default);
+}
+
+.handshape__fingers > li.is-close::before {
+    background: var(--tecken-status-recorded);
+}
+
+.handshape__finger {
+    min-width: 12ch;
+    font-weight: var(--tecken-font-weight-bold);
+}

@@ -7,10 +7,12 @@ import vue from "@vitejs/plugin-vue";
 import VueI18nPlugin from "@intlify/unplugin-vue-i18n/vite";
 import { fileURLToPath } from "node:url";
 
-const COMPRESSIBLE = /\.(?:js|css|html|svg|json)$/u;
+// Text assets, plus the camera practice's WebAssembly and hand model, which
+// shrink from 15 MB and 7.8 MB to about 3 MB and 5.8 MB with brotli.
+const COMPRESSIBLE = /\.(?:js|css|html|svg|json|wasm|task)$/u;
 
 /**
- * Writes `.br` and `.gz` siblings for every text asset after the build. The
+ * Writes `.br` and `.gz` siblings for every compressible asset after the build. The
  * Node server serves them (serveStatic `precompressed`) to clients that
  * accept them, so no compression runs per request.
  */

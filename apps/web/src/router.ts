@@ -68,6 +68,14 @@ export const routes = [
         meta: { title: "nav.alphabet" },
     },
     {
+        // Camera practice: opt-in, and its library and model load only
+        // when the visitor starts the camera (handshape/landmarker.ts).
+        path: "/handform/:bokstav(a|b|c|d|e|f|g|h|i|j|k|l|m|n|o|p|q|r|s|t|u|v|w|x|y|z|aring|auml|ouml)?",
+        name: "handshape",
+        component: () => import("./views/HandshapeView.vue"),
+        meta: { title: "nav.handshape" },
+    },
+    {
         path: "/ova",
         name: "practice",
         component: () => import("./views/PracticeView.vue"),
@@ -122,7 +130,11 @@ export function makeRouter(
             first = false;
             return;
         }
-        if (to.name === "alphabet" && from.name === "alphabet") {
+        // Choosing another letter keeps focus on the letter chosen.
+        if (
+            (to.name === "alphabet" || to.name === "handshape") &&
+            to.name === from.name
+        ) {
             return;
         }
         await nextTick();

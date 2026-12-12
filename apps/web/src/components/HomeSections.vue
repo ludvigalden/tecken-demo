@@ -15,6 +15,7 @@ const features = [
     { to: "/handalfabetet", key: "alphabet" },
     { to: "/fingerstavning", key: "spell" },
     { to: "/ova", key: "practice" },
+    { to: "/handform", key: "camera" },
 ] as const;
 </script>
 
