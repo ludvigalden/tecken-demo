@@ -1,0 +1,29 @@
+{
+  "name": "@ludvigalden-demo/tecken-handshapes",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Builds the camera practice's reference handshapes from the letter recordings.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "references": "node scripts/references.mjs",
+    "test": "vitest run --coverage",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@types/node": "24.19.2",
+    "vitest": "5.0.5"
+  },
+  "nx": {
+    "targets": {
+      "lint": {
+        "dependsOn": [
+          "build"
+        ]
+      }
+    }
+  }
+}

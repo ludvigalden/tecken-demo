@@ -11,3 +11,5 @@ contracts/openapi/tecken.openapi.json
 CODE_OF_CONDUCT.md
 apps/web/src/generated/
 apps/storybook/generated/
+# Written by tools/handshapes (JSON.stringify), like the generated files.
+apps/web/src/handshape/references.json
