@@ -37,6 +37,14 @@ precedence = "override"
 SPDX-FileCopyrightText = "Google LLC"
 SPDX-License-Identifier = "Apache-2.0"
 
+# A held frame of LittleGun's recording of B (Wikimedia Commons), the
+# camera picture of the recorded-letter browser journey.
+[[annotations]]
+path = "tests/fixtures/letter-b-held.webp"
+precedence = "override"
+SPDX-FileCopyrightText = "LittleGun"
+SPDX-License-Identifier = "CC-BY-SA-3.0"
+
 # Reference handshapes computed from LittleGun's recordings of the Swedish
 # manual alphabet (Wikimedia Commons), so they carry the recordings'
 # licence. Written by tools/handshapes.
