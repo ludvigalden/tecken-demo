@@ -19,3 +19,18 @@ variable "public_hostname" {
   type        = string
   default     = ""
 }
+
+# In the subscription's billing currency, SEK. Idle, the group costs
+# nothing but öre of storage; real visits fall within the Container Apps
+# free grant. The registry this replaces cost about 1.6 kr a day.
+variable "monthly_budget" {
+  description = "Monthly cost budget for the application resource group, in the billing currency (SEK)."
+  type        = number
+  default     = 20
+}
+
+variable "budget_contact_emails" {
+  description = "Addresses mailed by the budget alerts, besides the resource group's owners."
+  type        = list(string)
+  default     = []
+}
