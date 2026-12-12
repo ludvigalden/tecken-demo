@@ -375,7 +375,7 @@ describe("headers and static serving", () => {
         "x-content-type-options": "nosniff",
         "referrer-policy": "no-referrer",
         "permissions-policy":
-            "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+            "camera=(self), microphone=(), geolocation=(), interest-cohort=()",
         "cross-origin-opener-policy": "same-origin",
     };
 

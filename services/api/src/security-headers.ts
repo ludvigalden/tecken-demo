@@ -27,15 +27,29 @@ function serialize(
         .join("; ");
 }
 
+/**
+ * The app's directives: the base, with `'wasm-unsafe-eval'` added to
+ * script-src. The camera practice runs MediaPipe's hand tracking as
+ * WebAssembly, which browsers compile only under that source. It allows
+ * compiling WebAssembly and nothing else: no `eval`, no `new Function`, no
+ * inline script, and the WebAssembly itself still comes from 'self'.
+ */
+const APP_CSP_DIRECTIVES: ReadonlyArray<readonly [string, string]> =
+    BASE_CSP_DIRECTIVES.map(([name, value]) =>
+        name === "script-src"
+            ? ([name, `${value} 'wasm-unsafe-eval'`] as const)
+            : ([name, value] as const),
+    );
+
 /** The production CSP, byte-identical in http and https modes. */
-export const CONTENT_SECURITY_POLICY = serialize(BASE_CSP_DIRECTIVES);
+export const CONTENT_SECURITY_POLICY = serialize(APP_CSP_DIRECTIVES);
 
 export const STATIC_SECURITY_HEADERS: Readonly<Record<string, string>> = {
     "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "Permissions-Policy":
-        "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+        "camera=(self), microphone=(), geolocation=(), interest-cohort=()",
     "Cross-Origin-Opener-Policy": "same-origin",
 };
 

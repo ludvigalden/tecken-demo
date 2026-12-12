@@ -39,7 +39,7 @@ test("headers on the page match the production policy", async ({ request }) => {
     for (const [name, value] of Object.entries(EXPECTED_HEADERS)) {
         expect(headers[name], name).toBe(value);
     }
-    expect(headers["permissions-policy"]).toContain("camera=()");
+    expect(headers["permissions-policy"]).toContain("camera=(self)");
     expect(headers["cache-control"]).toBe("no-cache");
 });
 
