@@ -224,6 +224,24 @@ function watchLexiconMedia(page) {
 }
 
 /**
+ * Records every request the page makes. `offOrigin()` lists those that did
+ * not go to the page's own origin: the local server in the browser suite,
+ * the deployed site in the live smoke.
+ */
+function watchRequests(page) {
+    const urls = [];
+    page.on("request", (r) => {
+        urls.push(r.url());
+    });
+    return {
+        offOrigin() {
+            const origin = new URL(page.url()).origin;
+            return urls.filter((u) => new URL(u).origin !== origin);
+        },
+    };
+}
+
+/**
  * Holds the next /v1/match response until released, so the loading state
  * can be observed and checked deterministically.
  * @param {import("@playwright/test").Page} page
@@ -1403,12 +1421,7 @@ export const JOURNEYS = [
     {
         name: "practice: a round of choices answers in words, hides the answer until then and saves only in this browser",
         async run({ page, csp }) {
-            const offOrigin = [];
-            page.on("request", (r) => {
-                if (!r.url().startsWith("https://127.0.0.1")) {
-                    offOrigin.push(r.url());
-                }
-            });
+            const requests = watchRequests(page);
             await page.goto("/ova");
             await expect(h1(page, "Öva")).toBeVisible();
             await expect(
@@ -1496,7 +1509,7 @@ export const JOURNEYS = [
                     localStorage.getItem("tecken:practice:v1"),
                 ),
             ).toBeNull();
-            expect(offOrigin).toEqual([]);
+            expect(requests.offOrigin()).toEqual([]);
         },
     },
     {
