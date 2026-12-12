@@ -17,7 +17,15 @@ function directives(csp: string): Map<string, string> {
 describe("security headers", () => {
     it("the production CSP is exactly the checklist policy", () => {
         expect(CONTENT_SECURITY_POLICY).toBe(
-            "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+            "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        );
+    });
+
+    it("allows the app only to compile WebAssembly beyond the base policy", () => {
+        const app = directives(CONTENT_SECURITY_POLICY);
+        expect(app.get("script-src")).toBe("'self' 'wasm-unsafe-eval'");
+        expect(CONTENT_SECURITY_POLICY).not.toMatch(
+            /'unsafe-(?:eval|inline|hashes)'/,
         );
     });
 
@@ -28,7 +36,7 @@ describe("security headers", () => {
     });
 
     it("differs from the base policy in exactly three directives", () => {
-        const base = directives(CONTENT_SECURITY_POLICY);
+        const base = new Map(BASE_CSP_DIRECTIVES);
         const scoped = directives(
             designSystemCsp({ scripts: ["abc="], styles: ["def="] }),
         );
