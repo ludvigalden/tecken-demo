@@ -34,6 +34,12 @@ samtycke eller juridik.
   vad som stöds och länkar till Svenskt teckenspråkslexikon.
 - **Fingerstavning:** ett ord stavas bokstav för bokstav med det svenska
   handalfabetet, direkt efter sökningen. Det är inte ett tecken för ordet.
+- **Handalfabetet:** alla 29 bokstäver A–Ö som klipp, med långsam
+  uppspelning (½× och ¼×), upprepning och spegelvänd bild för den som
+  vill teckna med samma hand som i klippet.
+- **Öva:** flervalsfrågor och kort att vända, för bokstäverna, tecknen
+  eller båda. Det du har övat på sparas bara i din webbläsare
+  (`localStorage`), och det du inte kunde kommer tillbaka först.
 
 ## Innehåll
 
@@ -209,7 +215,7 @@ namnger källorna så som deras licenser kräver.
 | `apps/web/src/stores`     | Pinia-stores                                                                                                                                    |
 | `apps/web/src/icons`      | injiceringen av ikonuppsättningen                                                                                                               |
 | `apps/web/src/locales`    | översättningar, en fil per språk                                                                                                                |
-| `apps/web/src/styles`     | globala stilmallar: appskal och delmängder av tredjepartsbibliotek; komponentstilar ligger scopade i sina SFC:er                                |
+| `apps/web/src/styles`     | stilmallar: appskalet, delmängder av tredjepartsbibliotek och ruttstilmallar som vyerna importerar, så att de laddas med ruttens chunk          |
 | `apps/web/src/generated`  | genererade filer                                                                                                                                |
 
 ### Tester

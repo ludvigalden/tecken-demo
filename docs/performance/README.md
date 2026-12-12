@@ -71,8 +71,8 @@ raise the ceiling.
 | Bundle                                                  | Baseline  | Limit     |
 | ------------------------------------------------------- | --------- | --------- |
 | App initial JS (`index-*.js` + `vue-i18n.runtime-*.js`) | 124 977 B | 137 475 B |
-| App CSS (`index-*.css`)                                 | 10 488 B  | 11 537 B  |
-| Design-system CSS (`dist/*.css`)                        | 2 915 B   | 3 207 B   |
+| App CSS (`index-*.css`)                                 | 11 733 B  | 12 906 B  |
+| Design-system CSS (`dist/*.css`)                        | 3 180 B   | 3 498 B   |
 | Design-system components                                | 7 567 B   | 8 324 B   |
 
 The limits are each bundle's baseline plus 10 %, and the baselines cover
@@ -89,6 +89,15 @@ what the browser actually downloads:
   holds the final result's geometry with a fixed-height live status line
   and one fixed 4:3 player box. The skeleton is what keeps CLS at the
   values in the table above.
+- **Both CSS baselines were raised on 2026-12-12**, when the alphabet
+  and practice pages came: app CSS from 10 488 B to 11 733 B, and
+  design-system CSS from 2 915 B to 3 180 B. The app shell gained the
+  start page's sections and a new header and footer, and the design
+  system gained the size, type-scale and motion tokens those pages use.
+  The section styles (`styles/learning.scss`, 2.1 kB gzip, and
+  `styles/cards.scss`, 0.9 kB) are imported by the views and components
+  that use them, so Vite emits them as separate CSS chunks that load
+  with those routes, outside the app CSS budget.
 - **`/kallor` ships its data.** The attribution list is generated from
   `content/utterances` at build time
   (`apps/web/src/generated/sources.json`, only the fields the page

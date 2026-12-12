@@ -29,6 +29,7 @@
         --tecken-surface-default: var(--tecken-paper-000);
         --tecken-surface-muted: var(--tecken-paper-100);
         --tecken-surface-interactive-hover: var(--tecken-paper-200);
+        --tecken-surface-inverted: var(--tecken-ink-900);
         --tecken-border-default: var(--tecken-ink-500);
         --tecken-border-subtle: var(--tecken-paper-300);
         --tecken-focus-ring: var(--tecken-green-900);
@@ -60,12 +61,27 @@
         --tecken-space-25: 0.25rem;
         --tecken-space-50: 0.5rem;
         --tecken-space-100: 1rem;
+        --tecken-space-150: 0.75rem;
         --tecken-space-200: 1.5rem;
+        --tecken-space-300: 2rem;
         --tecken-space-400: 2.5rem;
+        --tecken-space-600: 4rem;
 
         /* Radius. */
         --tecken-radius-small: 0.25rem;
         --tecken-radius-medium: 0.5rem;
+        --tecken-radius-large: 0.75rem;
+        --tecken-radius-pill: 62rem;
+
+        /* Sizes. */
+        --tecken-size-hairline: 0.0625rem;
+        --tecken-size-rule-strong: 0.1875rem;
+        --tecken-size-tile-min: 4.75rem;
+        --tecken-size-card-min: 15rem;
+        --tecken-size-choice-min: 8rem;
+        --tecken-size-target-min: 2.75rem;
+        --tecken-size-measure: 40rem;
+        --tecken-size-frame: 72rem;
 
         /* Focus ring. */
         --tecken-focus-ring-width: 0.1875rem;
@@ -73,6 +89,7 @@
 
         /* Motion. */
         --tecken-motion-duration-short: 160ms;
+        --tecken-motion-duration-medium: 320ms;
 
         /* Type scale. */
         --tecken-font-size-xs: 0.75rem;
@@ -80,6 +97,12 @@
         --tecken-font-size-md: 1rem;
         --tecken-font-size-lg: 1.25rem;
         --tecken-font-size-xl: 1.75rem;
+        --tecken-font-size-2xl: 2.25rem;
+        --tecken-font-size-display: clamp(2.125rem, 1.5rem + 2.6vw, 3.25rem);
+        --tecken-font-size-lead: clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem);
+        --tecken-font-size-glyph: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+        --tecken-line-height-display: 1.1;
+        --tecken-letter-spacing-display: -0.02em;
         --tecken-line-height-tight: 1.25;
         --tecken-line-height-normal: 1.5;
         --tecken-font-weight-normal: 400;

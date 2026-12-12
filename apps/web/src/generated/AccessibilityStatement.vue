@@ -8,7 +8,8 @@
     <ul>
         <li><strong>Manuell granskning saknas.</strong> Skärmläsartest med NVDA, zoom till 400 %, tvingade färger och textavstånd är inte genomförda. De står i <a href="https://github.com/ludvigalden/tecken-demo/blob/main/docs/accessibility/manual-test-checklist.md">checklistan för manuell testning</a>.</li>
         <li><strong>Teckenspråksinnehållet är litet.</strong> Tjänsten har bara ett fåtal inspelade fraser och tecken. Allt annat besvaras med en tydlig upplysning om att frasen inte stöds, och med länkar till Svenskt teckenspråkslexikon.</li>
-        <li><strong>Klipp startar av sig själva.</strong> Ett sökresultat spelas upp direkt, ljudlöst och en gång. Den som har valt minskad rörelse får inget automatiskt uppspel, och klippet kan alltid pausas med kontrollerna. Teckenspråksklippen har inget meningsfullt ljud.</li>
+        <li><strong>Klipp startar av sig själva.</strong> Ett sökresultat spelas upp direkt, ljudlöst och en gång. Den som har valt minskad rörelse får inget automatiskt uppspel, och klippet kan alltid pausas med kontrollerna. Teckenspråksklippen har inget meningsfullt ljud. På sidan Handalfabetet startar en bokstav du väljer på samma sätt.</li>
+        <li><strong>Övningen döljer svaret en stund.</strong> I frågorna på sidan Öva visas klippets text och bokstaven i klippets hörn inte förrän du har svarat, eftersom de är svaret. Klippen har inget ljud, så ingen information går förlorad för den som inte ser texten. Det du har övat på sparas bara i din webbläsare och kan raderas med knappen ”Glöm det jag har övat på”.</li>
         <li><strong>Lång laddningstid på långsamma mobilnät.</strong> På en simulerad långsam mobilanslutning tar det runt 2,5 sekunder innan sidans text visas, och på sidan Källor runt 3 sekunder.</li>
     </ul>
     <h2>Så har vi testat</h2>
@@ -27,5 +28,5 @@
     <p>Vi svarar inom fem arbetsdagar.</p>
     <h2>Tillsyn</h2>
     <p>Myndigheten för digital förvaltning (Digg) är tillsynsmyndighet för DOS-lagen. Tecken är ingen offentlig webbplats och omfattas inte av lagen, så Digg har ingen tillsyn över den. Om du inte är nöjd med vårt svar hänvisar vi därför till ärendelistan.</p>
-    <p>Redogörelsen uppdaterades senast 31 oktober 2026.</p>
+    <p>Redogörelsen uppdaterades senast 12 december 2026.</p>
 </template>

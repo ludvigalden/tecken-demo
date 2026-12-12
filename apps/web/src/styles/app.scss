@@ -1,5 +1,14 @@
 /* App shell styles. Semantic tokens only; raw values live in the design
- * system's token source. */
+ * system's token source.
+ *
+ * The register: a quiet grey ground (surface-muted), white panels with no
+ * border (the colour step is the edge), hairline rules between sections,
+ * one green accent for actions and progress. Spacing rhythm:
+ *   inside a control ..................... space-25 / space-50
+ *   between items in a list of cards ..... space-50 / space-100
+ *   inside a panel ....................... space-200 (space-100 on phones)
+ *   between page sections ................ space-600
+ */
 
 /* The injected FKUI icon sprite holds <symbol>s only; it never renders. */
 .t-icon-sprite {
@@ -26,64 +35,47 @@
 
 .skip-link:focus-visible,
 .site-nav a:focus-visible,
+.brand:focus-visible,
 .t-focus-target:focus-visible,
-.site-main a:focus-visible {
+.site-main a:focus-visible,
+.site-footer a:focus-visible,
+.link-button:focus-visible,
+.sign-clip__button:focus-visible,
+.choice:focus-visible,
+.verdict:focus-visible,
+.tile:focus-visible,
+.option input:focus-visible {
     outline: var(--tecken-focus-ring-width) solid var(--tecken-focus-ring);
     outline-offset: var(--tecken-focus-ring-offset);
 }
 
-.site-header {
-    border-bottom: var(--tecken-space-25) solid var(--tecken-border-subtle);
-    padding-block: var(--tecken-space-100);
-}
-
-.site-title {
-    margin: 0;
-    font-size: var(--tecken-font-size-xl);
-    line-height: var(--tecken-line-height-tight);
-}
-
-.site-tagline {
-    margin: 0;
-    color: var(--tecken-text-secondary);
-}
-
-.site-nav ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--tecken-space-100);
-    margin: var(--tecken-space-100) 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-/* Every link is as wide as its bold form, so marking the current page bold
- * moves no item. The bold copy is hidden, so screen readers skip it. */
-.site-nav a {
-    display: inline-flex;
-    flex-direction: column;
-    color: var(--tecken-action-text-primary);
-}
-
-.site-nav a::after {
-    content: attr(data-label);
-    height: 0;
+.visually-hidden {
+    position: absolute;
+    width: var(--tecken-size-hairline);
+    height: var(--tecken-size-hairline);
     overflow: hidden;
-    visibility: hidden;
-    font-weight: var(--tecken-font-weight-bold);
-    user-select: none;
-    pointer-events: none;
-}
-
-.site-nav a[aria-current="page"] {
-    font-weight: var(--tecken-font-weight-bold);
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 /* Header, main and footer fill exactly the viewport: main grows, so the
  * footer sits at the bottom and never shifts while a page's content
  * arrives (CLS), and the page scrolls only when its content overflows. */
+html,
+body {
+    background: var(--tecken-surface-muted);
+}
+
 body {
     margin: 0;
+    color: var(--tecken-text-primary);
+}
+
+/* The header stays on screen, so whatever is scrolled to (an anchor, a
+ * focused heading, a player brought into view) stops below it.
+ * --tecken-header-height is the header's measured height (App.vue). */
+html {
+    scroll-padding-top: calc(var(--tecken-header-height, 0%) + var(--tecken-space-100));
 }
 
 /* A word longer than its line (a heading or a file name at 200 % text on a
@@ -100,20 +92,280 @@ body {
     min-height: 100svh;
 }
 
-.site-main {
-    flex: 1 0 auto;
-    padding-block: var(--tecken-space-100);
+/* One centred frame for header, main and footer. */
+.frame {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: calc(var(--tecken-size-frame) + 2 * var(--tecken-space-200));
+    margin-inline: auto;
+    padding-inline: var(--tecken-space-100);
 }
 
-.lookup-intro {
-    margin-top: 0;
+@media (width >= 40rem) {
+    .frame {
+        padding-inline: var(--tecken-space-200);
+    }
+
+    .site-nav ul {
+        column-gap: var(--tecken-space-200);
+    }
+}
+
+/* Header: the name on the left, the four tasks on the right on wide
+ * screens; on phones the tasks take a row of their own under the name.
+ * The header stands on the page's own ground, held at the top, apart from
+ * the content passing beneath it by a fade of that colour rather than a
+ * rule (as in Tanima's shell). The page keeps the fade's room below it, so
+ * nothing at rest lies under the fade. */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--tecken-surface-muted);
+}
+
+.site-header::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: var(--tecken-space-300);
+    background-image: linear-gradient(to bottom, var(--tecken-surface-muted), transparent);
+    pointer-events: none;
+}
+
+.site-header__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--tecken-space-300);
+    padding-block: var(--tecken-space-50);
+}
+
+@media (width >= 40rem) {
+    .site-header__bar {
+        padding-block: var(--tecken-space-100);
+    }
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tecken-space-50);
+    min-height: var(--tecken-size-target-min);
+    color: var(--tecken-text-primary);
+    text-decoration: none;
+}
+
+.brand__text {
+    display: grid;
+}
+
+.brand__name {
+    font-size: var(--tecken-font-size-lg);
+    font-weight: var(--tecken-font-weight-bold);
+    line-height: var(--tecken-line-height-tight);
+}
+
+.brand__tagline {
+    font-size: var(--tecken-font-size-sm);
     color: var(--tecken-text-secondary);
 }
 
-/* The search form: on wide screens the field and its button share one row,
- * aligned to the bottom of the field, which keeps the result close to the
- * top of the page. On narrow screens the button wraps below the field. */
-.site-main form {
+/* On a phone the name alone: the tagline would make the held header tall. */
+@media (width < 40rem) {
+    .brand__tagline {
+        display: none;
+    }
+}
+
+/* On a phone the nav takes a row of its own under the brand and spreads
+ * across it: one line from 360 px, and at narrower widths (or larger text)
+ * it wraps with no gap between its rows. */
+.site-nav {
+    flex: 1 1 100%;
+}
+
+@media (width >= 40rem) {
+    .site-nav {
+        flex: 0 1 auto;
+    }
+}
+
+.site-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--tecken-space-150);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Every link is as wide as its bold form, so marking the current page bold
+ * moves no item. The bold copy is hidden, so screen readers skip it. */
+.site-nav a {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--tecken-size-target-min);
+    color: var(--tecken-text-secondary);
+    text-decoration: none;
+}
+
+.site-nav a:hover {
+    color: var(--tecken-text-primary);
+    text-decoration: underline;
+    text-underline-offset: var(--tecken-space-25);
+}
+
+.site-nav a::after {
+    content: attr(data-label);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: var(--tecken-font-weight-bold);
+    user-select: none;
+    pointer-events: none;
+}
+
+.site-nav a[aria-current="page"] {
+    color: var(--tecken-text-primary);
+    font-weight: var(--tecken-font-weight-bold);
+    text-decoration: underline;
+    text-decoration-color: var(--tecken-action-bg);
+    text-decoration-thickness: var(--tecken-size-rule-strong);
+    text-underline-offset: var(--tecken-space-50);
+}
+
+.site-main {
+    flex: 1 0 auto;
+
+    /* The header's fade room (space-300) is the main's top padding. */
+    padding-block: var(--tecken-space-300) var(--tecken-space-600);
+}
+
+.site-main:focus {
+    outline: none;
+}
+
+/* The footer is told apart by its quieter type and the space above it,
+ * not by a rule. */
+.site-footer {
+    color: var(--tecken-text-secondary);
+    font-size: var(--tecken-font-size-sm);
+}
+
+.site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--tecken-space-50) var(--tecken-space-300);
+    padding-block: var(--tecken-space-300);
+}
+
+.site-footer__inner p {
+    margin: 0;
+    max-width: var(--tecken-size-measure);
+}
+
+.site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--tecken-space-200);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tecken-size-target-min);
+    color: var(--tecken-text-secondary);
+    text-underline-offset: var(--tecken-space-25);
+}
+
+/* Type: one large heading per page, a lead paragraph, a quiet eyebrow.
+ * Rhythm: a heading sits closer to what it introduces than to what came
+ * before it; the first heading in a card or section has no top margin. */
+.site-main h2 {
+    margin: var(--tecken-space-400) 0 var(--tecken-space-100);
+    font-size: var(--tecken-font-size-xl);
+    line-height: var(--tecken-line-height-tight);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+
+.site-main h3 {
+    margin: var(--tecken-space-200) 0 var(--tecken-space-50);
+    font-size: var(--tecken-font-size-lg);
+    line-height: var(--tecken-line-height-tight);
+    text-wrap: balance;
+}
+
+.site-main :is(h2, h3):first-child,
+.site-main .eyebrow + :is(h2, h3) {
+    margin-top: 0;
+}
+
+.site-main h1 {
+    margin: 0 0 var(--tecken-space-150);
+    font-size: var(--tecken-font-size-display);
+    line-height: var(--tecken-line-height-display);
+    letter-spacing: var(--tecken-letter-spacing-display);
+    text-wrap: balance;
+}
+
+.lead {
+    margin: 0 0 var(--tecken-space-200);
+    max-width: var(--tecken-size-measure);
+    font-size: var(--tecken-font-size-lead);
+    line-height: var(--tecken-line-height-normal);
+    color: var(--tecken-text-secondary);
+}
+
+.eyebrow {
+    margin: 0 0 var(--tecken-space-50);
+    font-size: var(--tecken-font-size-sm);
+    font-weight: var(--tecken-font-weight-medium);
+    color: var(--tecken-action-text-primary);
+}
+
+.meta {
+    font-size: var(--tecken-font-size-sm);
+    color: var(--tecken-text-secondary);
+}
+
+.hero {
+    display: grid;
+    gap: var(--tecken-space-200);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    padding-bottom: var(--tecken-space-100);
+}
+
+@media (width >= 60rem) {
+    .hero {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: var(--tecken-space-400);
+    }
+}
+
+.hero h1 {
+    max-width: 18ch;
+}
+
+.lookup-intro {
+    margin: var(--tecken-space-50) 0 0;
+    max-width: var(--tecken-size-measure);
+    color: var(--tecken-text-secondary);
+}
+
+/* The search forms: on wide screens the field and its button share one
+ * row, aligned to the bottom of the field, which keeps the result close to
+ * the top of the page. On narrow screens the button wraps below the field. */
+.site-main form:not(.practice-form) {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
@@ -121,27 +373,17 @@ body {
     max-width: 60ch;
 }
 
-.site-main form > .text-field {
+.site-main form:not(.practice-form) > .text-field {
     flex: 1 1 30ch;
     margin-bottom: 0;
 }
 
-.site-main form > .button {
-    margin-bottom: var(--tecken-space-100);
-}
-
-.site-main h1 {
-    margin-bottom: var(--tecken-space-50);
+.site-main form:not(.practice-form) > .button {
+    margin-bottom: 0;
 }
 
 .result-section h2 {
     margin: 0;
-}
-
-.site-footer {
-    border-top: var(--tecken-space-25) solid var(--tecken-border-subtle);
-    padding-block: var(--tecken-space-100);
-    color: var(--tecken-text-secondary);
 }
 
 .result-section,
@@ -176,11 +418,43 @@ body {
     }
 }
 
+@keyframes tecken-rise {
+    from {
+        opacity: 0;
+        transform: translateY(var(--tecken-space-50));
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
 /* Links inside running text are underlined, never told apart by colour
  * alone (WCAG 1.4.1). */
 .site-main p a,
-.site-main li a {
+.site-main li a:not(.tile, .chip),
+.site-main dd a {
     color: var(--tecken-action-text-primary);
     text-decoration: underline;
     text-underline-offset: var(--tecken-space-25);
+}
+
+/* A field's hint reads as a hint: quieter and smaller than its label. */
+.site-main .label__description {
+    margin-top: var(--tecken-space-25);
+    font-size: var(--tecken-font-size-sm);
+    color: var(--tecken-text-secondary);
+}
+
+/* On a phone a card spans the screen's width: it reaches the screen's
+ * edges, drops its corners and keeps the page's own side padding, so its
+ * text lines up with the text outside it. Cards are told apart by the
+ * ground between them. */
+@media (width < 40rem) {
+    .site-main :is(.feature, .hero__try, .panel) {
+        margin-inline: calc(-1 * var(--tecken-space-100));
+        padding: var(--tecken-space-200) var(--tecken-space-100);
+        border-radius: 0;
+    }
 }

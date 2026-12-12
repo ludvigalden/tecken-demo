@@ -36,6 +36,12 @@ consent or law.
   Dictionary.
 - **Fingerspelling:** a word is spelled letter by letter with the Swedish
   manual alphabet, right after the search. That is not a sign for the word.
+- **Manual alphabet:** all 29 letters A–Ö as clips, with slow playback
+  (½× and ¼×), looping and a mirrored view for signing with the same hand
+  as the clip.
+- **Practice:** multiple-choice questions and flip cards for the letters,
+  the signs or both. Progress is kept only in your browser
+  (`localStorage`), and what you did not know comes back first.
 
 ## Content
 
@@ -210,7 +216,7 @@ the sources as their licences require.
 | `apps/web/src/stores`     | Pinia stores                                                                                                                        |
 | `apps/web/src/icons`      | the icon sprite injection                                                                                                           |
 | `apps/web/src/locales`    | translations, one file per language                                                                                                 |
-| `apps/web/src/styles`     | global stylesheets: the app shell and subsets of third-party libraries; component styles live scoped in their SFCs                  |
+| `apps/web/src/styles`     | stylesheets: the app shell, third-party subsets, and route stylesheets the views import, loaded with the route's chunk              |
 | `apps/web/src/generated`  | generated files                                                                                                                     |
 
 ### Tests

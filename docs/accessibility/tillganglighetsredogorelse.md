@@ -28,7 +28,14 @@ tjänsten som delvis förenlig.
 - **Klipp startar av sig själva.** Ett sökresultat spelas upp direkt,
   ljudlöst och en gång. Den som har valt minskad rörelse får inget
   automatiskt uppspel, och klippet kan alltid pausas med kontrollerna.
-  Teckenspråksklippen har inget meningsfullt ljud.
+  Teckenspråksklippen har inget meningsfullt ljud. På sidan
+  Handalfabetet startar en bokstav du väljer på samma sätt.
+- **Övningen döljer svaret en stund.** I frågorna på sidan Öva visas
+  klippets text och bokstaven i klippets hörn inte förrän du har
+  svarat, eftersom de är svaret. Klippen har inget ljud, så ingen
+  information går förlorad för den som inte ser texten. Det du har
+  övat på sparas bara i din webbläsare och kan raderas med knappen
+  ”Glöm det jag har övat på”.
 - **Lång laddningstid på långsamma mobilnät.** På en simulerad långsam
   mobilanslutning tar det runt 2,5 sekunder innan sidans text visas, och
   på sidan Källor runt 3 sekunder.
@@ -67,4 +74,4 @@ DOS-lagen. Tecken är ingen offentlig webbplats och omfattas inte av
 lagen, så Digg har ingen tillsyn över den. Om du inte är nöjd med vårt
 svar hänvisar vi därför till ärendelistan.
 
-Redogörelsen uppdaterades senast 31 oktober 2026.
+Redogörelsen uppdaterades senast 12 december 2026.

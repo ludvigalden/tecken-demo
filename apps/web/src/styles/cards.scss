@@ -1,0 +1,205 @@
+/* Feature cards, figures and numbered steps: the start page and the
+ * "next steps" of the learning pages. Imported by the components that use
+ * them, so the CSS loads with their route chunks. Semantic tokens only. */
+
+/* Feature cards: the whole card is the link's target. */
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--tecken-size-card-min)), 1fr));
+    gap: var(--tecken-space-100);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.feature {
+    position: relative;
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: var(--tecken-space-50);
+    padding: var(--tecken-space-300) var(--tecken-space-200);
+    border-radius: var(--tecken-radius-large);
+    background: var(--tecken-surface-default);
+}
+
+.feature > * {
+    min-width: 0;
+}
+
+.feature h3 {
+    margin: 0;
+    font-size: var(--tecken-font-size-lg);
+}
+
+.site-main .feature h3 a {
+    color: var(--tecken-text-primary);
+    text-decoration: none;
+}
+
+.feature h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--tecken-radius-large);
+}
+
+.site-main .feature:hover h3 a {
+    color: var(--tecken-action-text-primary);
+    text-decoration: underline;
+    text-underline-offset: var(--tecken-space-25);
+}
+
+.feature:has(a:focus-visible) {
+    outline: var(--tecken-focus-ring-width) solid var(--tecken-focus-ring);
+    outline-offset: var(--tecken-focus-ring-offset);
+}
+
+.site-main .feature h3 a:focus-visible {
+    outline: none;
+}
+
+.feature p {
+    margin: 0;
+    color: var(--tecken-text-secondary);
+}
+
+.feature__number {
+    font-size: var(--tecken-font-size-sm);
+    font-weight: var(--tecken-font-weight-bold);
+    color: var(--tecken-action-text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Figures: big numbers over their labels, set apart by space alone. */
+.stats {
+    display: grid;
+
+    /* A figure beside its label on a phone; three in a row from 40rem. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tecken-space-200);
+    margin: var(--tecken-space-300) 0 0;
+}
+
+.stats div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--tecken-space-100);
+}
+
+@media (width >= 40rem) {
+    .stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .stats div {
+        flex-direction: column;
+        gap: var(--tecken-space-25);
+    }
+}
+
+.stats dt {
+    order: 2;
+    min-width: 0;
+    color: var(--tecken-text-secondary);
+}
+
+.stats dd {
+    order: 1;
+    margin: 0;
+    font-size: var(--tecken-font-size-2xl);
+    font-weight: var(--tecken-font-weight-bold);
+    line-height: var(--tecken-line-height-tight);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Numbered steps: a column on a phone, side by side on a wide screen,
+ * set apart by space rather than rules. */
+.steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--tecken-size-card-min)), 1fr));
+    gap: var(--tecken-space-200) var(--tecken-space-300);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+}
+
+.steps li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: var(--tecken-space-300) minmax(0, 1fr);
+    gap: var(--tecken-space-25) var(--tecken-space-50);
+    align-content: start;
+}
+
+.steps li::before {
+    content: counter(step, decimal-leading-zero);
+    grid-row: span 2;
+    color: var(--tecken-action-text-primary);
+    font-weight: var(--tecken-font-weight-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+.steps span {
+    color: var(--tecken-text-secondary);
+}
+
+/* Page sections, separated by space alone. */
+.section {
+    margin-top: var(--tecken-space-600);
+}
+
+.section > h2 {
+    margin: 0 0 var(--tecken-space-200);
+}
+
+/* The start page's "try it" card */
+
+.hero__try {
+    padding: var(--tecken-space-300) var(--tecken-space-200);
+    border-radius: var(--tecken-radius-large);
+    background: var(--tecken-surface-default);
+}
+
+.hero__try h2 {
+    margin: 0 0 var(--tecken-space-50);
+    font-size: var(--tecken-font-size-lg);
+}
+
+.hero__try p {
+    margin: 0 0 var(--tecken-space-100);
+    color: var(--tecken-text-secondary);
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tecken-space-50);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chips li {
+    min-width: 0;
+}
+
+.site-main .chip {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    min-height: var(--tecken-size-target-min);
+    padding: 0 var(--tecken-space-100);
+    border: var(--tecken-size-hairline) solid var(--tecken-border-subtle);
+    border-radius: var(--tecken-radius-pill);
+    background: var(--tecken-surface-muted);
+    color: var(--tecken-text-primary);
+    text-decoration: none;
+}
+
+.site-main .chip:hover {
+    border-color: var(--tecken-action-bg);
+    background: var(--tecken-status-recorded-subtle);
+}

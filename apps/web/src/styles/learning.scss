@@ -1,0 +1,579 @@
+/* Styles of the learning pages (the alphabet and practice) and their
+ * components. Imported by those views, so the CSS loads with their route
+ * chunks, not on the start page. Semantic tokens only. */
+
+/* Clip player (SignClip) */
+
+.sign-clip,
+.sign-clip__figure {
+    margin: 0;
+    display: grid;
+    gap: var(--tecken-space-100);
+    min-width: 0;
+}
+
+/* Square letter clips and 4:3 sign clips share one box: 4:3, at most 70 %
+ * of the small viewport high (55 % compact), so the clip and its controls
+ * fit on screen. The width carries the cap, so the box keeps its shape. */
+.sign-clip__stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--tecken-radius-large);
+    background: var(--tecken-surface-inverted);
+    aspect-ratio: 4 / 3;
+    width: min(100%, 93vh);
+    width: min(100%, 93svh);
+}
+
+.sign-clip--compact .sign-clip__stage {
+    width: min(100%, 73vh);
+    width: min(100%, 73svh);
+}
+
+.sign-clip__video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.is-mirrored .sign-clip__video {
+    transform: scaleX(-1);
+}
+
+/* The letter clips are square and centred in the 4:3 box; the letter sits
+ * in the clip's top-left corner (top-right when mirrored). The cover is
+ * placed on the clip's own square, so it hides the letter at any width. */
+.sign-clip__cover {
+    position: absolute;
+    top: 2%;
+    left: 13.5%;
+    width: 17%;
+    height: 21%;
+    display: grid;
+    place-items: center;
+
+    /* Frosted, not a black slab: the letter is gone, the clip reads through. */
+    background: color-mix(in srgb, var(--tecken-surface-default) 82%, transparent);
+    backdrop-filter: blur(var(--tecken-space-150));
+    color: var(--tecken-text-primary);
+    font-size: var(--tecken-font-size-glyph);
+    font-weight: var(--tecken-font-weight-bold);
+    border-radius: var(--tecken-radius-large);
+}
+
+.is-mirrored .sign-clip__cover {
+    left: auto;
+    right: 13.5%;
+}
+
+.sign-clip__caption {
+    font-size: var(--tecken-font-size-lg);
+    font-weight: var(--tecken-font-weight-medium);
+    line-height: var(--tecken-line-height-tight);
+}
+
+.sign-clip__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tecken-space-50);
+    align-items: center;
+}
+
+.sign-clip__settings {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--tecken-space-50);
+    min-width: 0;
+}
+
+.sign-clip__group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.sign-clip__button {
+    min-height: var(--tecken-size-target-min);
+    min-width: var(--tecken-size-target-min);
+    padding: var(--tecken-space-25) var(--tecken-space-100);
+    border: var(--tecken-size-hairline) solid var(--tecken-border-default);
+    border-radius: var(--tecken-radius-pill);
+    background: var(--tecken-surface-default);
+    color: var(--tecken-text-primary);
+    font: inherit;
+    cursor: pointer;
+}
+
+.sign-clip__button:hover {
+    background: var(--tecken-surface-interactive-hover);
+}
+
+.sign-clip__button[aria-pressed="true"] {
+    background: var(--tecken-action-bg);
+    border-color: var(--tecken-action-bg);
+    color: var(--tecken-action-text);
+}
+
+.sign-clip__button--main {
+    background: var(--tecken-action-bg);
+    border-color: var(--tecken-action-bg);
+    color: var(--tecken-action-text);
+    font-weight: var(--tecken-font-weight-medium);
+    min-width: calc(var(--tecken-size-target-min) * 2);
+}
+
+.sign-clip__button--main:hover {
+    background: var(--tecken-action-bg-hover);
+}
+
+.sign-clip__button--seg {
+    border-radius: 0;
+    margin-left: calc(-1 * var(--tecken-size-hairline));
+}
+
+.sign-clip__button--seg:first-child {
+    margin-left: 0;
+    border-start-start-radius: var(--tecken-radius-pill);
+    border-end-start-radius: var(--tecken-radius-pill);
+}
+
+.sign-clip__button--seg:last-child {
+    border-start-end-radius: var(--tecken-radius-pill);
+    border-end-end-radius: var(--tecken-radius-pill);
+}
+
+.sign-clip__button--seg:focus-visible {
+    position: relative;
+    z-index: 1;
+}
+
+/* Clip attribution line (ClipCredit) */
+
+.clip-credit {
+    margin: 0;
+    font-size: var(--tecken-font-size-sm);
+    color: var(--tecken-text-secondary);
+}
+
+.clip-credit a {
+    color: inherit;
+}
+
+/* Practice question (PracticeQuestion) */
+
+.question {
+    display: grid;
+    gap: var(--tecken-space-100);
+}
+
+.question__head {
+    display: grid;
+    gap: var(--tecken-space-50);
+}
+
+.question__head > * {
+    margin: 0;
+}
+
+.choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--tecken-size-choice-min)), 1fr));
+    gap: var(--tecken-space-50);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.choice {
+    display: grid;
+    gap: var(--tecken-space-25);
+    justify-items: start;
+    align-content: center;
+    width: 100%;
+    min-height: calc(var(--tecken-size-target-min) * 1.5);
+    padding: var(--tecken-space-50) var(--tecken-space-100);
+    border: var(--tecken-size-hairline) solid var(--tecken-border-default);
+    border-radius: var(--tecken-radius-medium);
+    background: var(--tecken-surface-default);
+    color: var(--tecken-text-primary);
+    font: inherit;
+    font-size: var(--tecken-font-size-lg);
+    text-align: start;
+    cursor: pointer;
+}
+
+.choices--letters .choice {
+    justify-items: center;
+    text-align: center;
+}
+
+.choices--letters .choice__text {
+    font-size: var(--tecken-font-size-xl);
+    font-weight: var(--tecken-font-weight-bold);
+}
+
+.choice:hover:not([aria-disabled="true"]) {
+    border-color: var(--tecken-action-bg);
+    background: var(--tecken-status-recorded-subtle);
+}
+
+.choice[aria-disabled="true"] {
+    cursor: default;
+}
+
+.choice__mark {
+    font-size: var(--tecken-font-size-sm);
+    font-weight: var(--tecken-font-weight-bold);
+}
+
+.choice--right {
+    border: var(--tecken-size-rule-strong) solid var(--tecken-status-recorded);
+    background: var(--tecken-status-recorded-subtle);
+}
+
+.choice--wrong {
+    border: var(--tecken-size-rule-strong) solid var(--tecken-status-unsupported);
+    background: var(--tecken-status-unsupported-subtle);
+}
+
+.verdict {
+    display: grid;
+    gap: var(--tecken-space-50);
+    justify-items: start;
+    padding: var(--tecken-space-100) var(--tecken-space-200);
+    border-radius: var(--tecken-radius-large);
+    background: var(--tecken-surface-muted);
+}
+
+.verdict > p {
+    margin: 0;
+}
+
+.verdict--right {
+    background: var(--tecken-status-recorded-subtle);
+    border-inline-start: var(--tecken-size-rule-strong) solid var(--tecken-status-recorded);
+}
+
+.verdict--wrong {
+    background: var(--tecken-status-unsupported-subtle);
+    border-inline-start: var(--tecken-size-rule-strong) solid var(--tecken-status-unsupported);
+}
+
+.verdict__title,
+.verdict__answer {
+    font-size: var(--tecken-font-size-lg);
+    font-weight: var(--tecken-font-weight-bold);
+}
+
+.verdict__hint,
+.verdict__ask {
+    color: var(--tecken-text-secondary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .verdict {
+        animation: tecken-rise var(--tecken-motion-duration-medium) ease-out both;
+    }
+}
+
+/* Alphabet page (AlphabetView) */
+
+.alphabet {
+    display: grid;
+    gap: var(--tecken-space-200);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+}
+
+@media (width >= 60rem) {
+    .alphabet {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+
+    .alphabet__player {
+        position: sticky;
+        top: calc(var(--tecken-header-height, 0%) + var(--tecken-space-100));
+    }
+}
+
+.alphabet__player {
+    display: grid;
+    min-width: 0;
+    gap: var(--tecken-space-100);
+}
+
+.alphabet__player > * {
+    margin: 0;
+}
+
+.alphabet__letter {
+    font-size: var(--tecken-font-size-display);
+    line-height: var(--tecken-line-height-display);
+}
+
+.alphabet__step {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--tecken-space-100);
+}
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--tecken-size-tile-min), 1fr));
+    gap: var(--tecken-space-50);
+    margin: 0 0 var(--tecken-space-100);
+    padding: 0;
+    list-style: none;
+}
+
+/* The glyph is centred in the tile; the status sits on its foot, out of
+ * the flow, so a tile with a status centres its letter like one without. */
+.tile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    aspect-ratio: 1;
+    padding: var(--tecken-space-50);
+    border: var(--tecken-size-hairline) solid var(--tecken-border-subtle);
+    border-radius: var(--tecken-radius-large);
+    background: var(--tecken-surface-default);
+    color: var(--tecken-text-primary);
+    text-decoration: none;
+}
+
+.tile:hover {
+    border-color: var(--tecken-border-default);
+    background: var(--tecken-surface-interactive-hover);
+}
+
+.tile[aria-current="true"] {
+    background: var(--tecken-action-bg);
+    border-color: var(--tecken-action-bg);
+    color: var(--tecken-action-text);
+}
+
+.tile__glyph {
+    font-size: var(--tecken-font-size-glyph);
+    font-weight: var(--tecken-font-weight-bold);
+    line-height: var(--tecken-line-height-tight);
+}
+
+.tile__status {
+    position: absolute;
+    inset-inline: 0;
+    bottom: var(--tecken-space-25);
+    text-align: center;
+    font-size: var(--tecken-font-size-xs);
+    color: var(--tecken-text-secondary);
+}
+
+.tile--learned .tile__status {
+    color: var(--tecken-action-text-primary);
+    font-weight: var(--tecken-font-weight-bold);
+}
+
+.tile[aria-current="true"] .tile__status {
+    color: var(--tecken-action-text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .tile {
+        transition:
+            background-color var(--tecken-motion-duration-short) ease-out,
+            border-color var(--tecken-motion-duration-short) ease-out;
+    }
+}
+
+/* Practice page (PracticeView) */
+
+.practice-setup,
+.practice-summary {
+    display: grid;
+    gap: var(--tecken-space-100);
+}
+
+.practice-setup > *,
+.practice-summary > * {
+    margin: 0;
+}
+
+.progress-summary {
+    display: grid;
+    gap: var(--tecken-space-50);
+    max-width: var(--tecken-size-measure);
+}
+
+.progress-summary p {
+    margin: 0;
+}
+
+.practice-form {
+    display: grid;
+    gap: var(--tecken-space-200);
+}
+
+.choice-set {
+    display: grid;
+    gap: var(--tecken-space-50);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    max-width: var(--tecken-size-measure);
+}
+
+.choice-set legend {
+    padding: 0;
+    margin-bottom: var(--tecken-space-50);
+    font-size: var(--tecken-font-size-lg);
+    font-weight: var(--tecken-font-weight-bold);
+}
+
+.option {
+    min-width: 0;
+    display: flex;
+    gap: var(--tecken-space-100);
+    align-items: flex-start;
+    padding: var(--tecken-space-100);
+    border: var(--tecken-size-hairline) solid var(--tecken-border-subtle);
+    border-radius: var(--tecken-radius-medium);
+    background: var(--tecken-surface-default);
+    cursor: pointer;
+}
+
+.option:hover {
+    border-color: var(--tecken-border-default);
+}
+
+.option:has(input:checked) {
+    border-color: var(--tecken-action-bg);
+    background: var(--tecken-status-recorded-subtle);
+}
+
+.option input {
+    flex: none;
+    width: var(--tecken-space-200);
+    height: var(--tecken-space-200);
+    margin: 0;
+    accent-color: var(--tecken-action-bg);
+}
+
+.option__text {
+    display: grid;
+    min-width: 0;
+}
+
+.option__title,
+.option__hint {
+    min-width: 0;
+}
+
+.option__title {
+    font-weight: var(--tecken-font-weight-bold);
+}
+
+.option__hint {
+    color: var(--tecken-text-secondary);
+}
+
+.practice-quit {
+    margin: var(--tecken-space-100) 0 0;
+}
+
+.score {
+    display: flex;
+    align-items: baseline;
+    gap: var(--tecken-space-50);
+}
+
+.score__number {
+    font-size: var(--tecken-font-size-display);
+    font-weight: var(--tecken-font-weight-bold);
+    line-height: var(--tecken-line-height-display);
+    font-variant-numeric: tabular-nums;
+}
+
+.score__of {
+    font-size: var(--tecken-font-size-lg);
+    color: var(--tecken-text-secondary);
+}
+
+.repeat-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tecken-space-50) var(--tecken-space-100);
+    padding: 0;
+    list-style: none;
+}
+
+/* A slim progress meter; the same progress is always also said in text. */
+.meter {
+    display: block;
+    width: 100%;
+    height: var(--tecken-space-50);
+    border-radius: var(--tecken-radius-pill);
+    background: var(--tecken-surface-interactive-hover);
+    overflow: hidden;
+}
+
+.meter__fill {
+    fill: var(--tecken-action-bg);
+}
+
+/* Page furniture of the learning pages */
+
+.page-intro {
+    margin-bottom: var(--tecken-space-200);
+}
+
+.page-intro .lead {
+    margin-bottom: 0;
+}
+
+/* A white panel on the grey ground. */
+.panel {
+    padding: var(--tecken-space-200) var(--tecken-space-100);
+    border-radius: var(--tecken-radius-large);
+    background: var(--tecken-surface-default);
+}
+
+@media (width >= 40rem) {
+    .panel {
+        padding: var(--tecken-space-300) var(--tecken-space-200);
+    }
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tecken-space-50);
+    align-items: center;
+}
+
+.actions > .button {
+    margin: 0;
+}
+
+.link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--tecken-action-text-primary);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: var(--tecken-space-25);
+    cursor: pointer;
+    min-height: var(--tecken-size-target-min);
+}
+
+.site-main .step-link {
+    color: var(--tecken-action-text-primary);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tecken-space-25);
+    min-height: var(--tecken-size-target-min);
+    font-weight: var(--tecken-font-weight-bold);
+}

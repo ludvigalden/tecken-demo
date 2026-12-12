@@ -12,6 +12,7 @@ import {
     primitives,
     radius,
     semanticColors,
+    sizes,
     spacing,
     typeScale,
 } from "../src/tokens/tokens.ts";
@@ -60,6 +61,16 @@ function tokensCss() {
             decl(
                 Object.entries(radius).map(([k, v]) => [
                     `--tecken-radius-${k}`,
+                    v,
+                ]),
+                i,
+            ),
+        ],
+        [
+            "Sizes.",
+            decl(
+                Object.entries(sizes).map(([k, v]) => [
+                    `--tecken-size-${k}`,
                     v,
                 ]),
                 i,

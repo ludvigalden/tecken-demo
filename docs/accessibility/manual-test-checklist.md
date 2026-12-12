@@ -44,6 +44,13 @@ release. It covers the rows marked _manual_ in the coverage map.
       Chromium and Firefox do, so only a real Safari session can check
       this.
     - Fingerspell "Åsa" step by step with the button.
+    - On Handalfabetet, pick Ö from the grid: focus lands on the
+      letter heading, and the speed, loop and mirror buttons each toggle
+      with Space and Enter. Step to Ä and Å with the previous and next
+      links.
+    - On Öva, answer a round of letter questions and a round of cards
+      with the keyboard alone. After each answer focus lands on the
+      verdict, and the summary links each missed item.
     - Visit every page in the navigation. No keyboard trap anywhere.
 2. **NVDA with Firefox, and NVDA with Chrome** (Windows). If NVDA is not
    available, use Orca (Linux) or VoiceOver (macOS) and note which one.
@@ -55,6 +62,8 @@ release. It covers the rows marked _manual_ in the coverage map.
     - The video's name includes the phrase. The dialog's name is its
       heading, and its buttons are announced.
     - Fingerspelling announces "Bokstav 1 av 3: Å" and so on.
+    - The speed buttons are announced as pressed or not pressed, and a
+      practice answer is announced ("Rätt svar." or the right answer).
 3. **200 % zoom** (browser zoom): all content readable, nothing clipped
    or overlapping, no horizontal scrolling for running text.
 4. **400 % zoom** (equivalent to 320 CSS px): the layout reflows into

@@ -49,6 +49,7 @@ export const semanticColors = {
     "surface-default": "paper-000",
     "surface-muted": "paper-100",
     "surface-interactive-hover": "paper-200",
+    "surface-inverted": "ink-900",
     "border-default": "ink-500",
     "border-subtle": "paper-300",
     "focus-ring": "green-900",
@@ -84,14 +85,35 @@ export const spacing = {
     "25": "0.25rem",
     "50": "0.5rem",
     "100": "1rem",
+    "150": "0.75rem",
     "200": "1.5rem",
+    "300": "2rem",
     "400": "2.5rem",
+    "600": "4rem",
 } as const;
 
 /** Radius scale. */
 export const radius = {
     small: "0.25rem",
     medium: "0.5rem",
+    large: "0.75rem",
+    pill: "62rem",
+} as const;
+
+/**
+ * Component sizes: the smallest comfortable box of a repeated item (a letter
+ * tile, a feature card, an answer choice), the measure of running text, and
+ * the hairline that draws rules and quiet borders.
+ */
+export const sizes = {
+    hairline: "0.0625rem",
+    "rule-strong": "0.1875rem",
+    "tile-min": "4.75rem",
+    "card-min": "15rem",
+    "choice-min": "8rem",
+    "target-min": "2.75rem",
+    measure: "40rem",
+    frame: "72rem",
 } as const;
 
 /** Focus ring geometry. */
@@ -103,6 +125,7 @@ export const focusRing = {
 /** Motion. Applied only under prefers-reduced-motion: no-preference. */
 export const motion = {
     "duration-short": "160ms",
+    "duration-medium": "320ms",
 } as const;
 
 /** Type scale (rem) and line heights. */
@@ -112,6 +135,12 @@ export const typeScale = {
     "font-size-md": "1rem",
     "font-size-lg": "1.25rem",
     "font-size-xl": "1.75rem",
+    "font-size-2xl": "2.25rem",
+    "font-size-display": "clamp(2.125rem, 1.5rem + 2.6vw, 3.25rem)",
+    "font-size-lead": "clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem)",
+    "font-size-glyph": "clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem)",
+    "line-height-display": "1.1",
+    "letter-spacing-display": "-0.02em",
     "line-height-tight": "1.25",
     "line-height-normal": "1.5",
     "font-weight-normal": "400",
@@ -275,6 +304,42 @@ export const contrastPairs: ContrastPair[] = [
         foreground: "action-text-primary-active",
         background: "surface-interactive-hover",
         kind: "text",
+    },
+    {
+        name: "link/action-text-primary on surface-muted (page ground)",
+        foreground: "action-text-primary",
+        background: "surface-muted",
+        kind: "text",
+    },
+    {
+        name: "inverted surface: text-inverted on surface-inverted",
+        foreground: "text-inverted",
+        background: "surface-inverted",
+        kind: "text",
+    },
+    {
+        name: "quiz answer correct: text-primary on status-recorded-subtle",
+        foreground: "text-primary",
+        background: "status-recorded-subtle",
+        kind: "text",
+    },
+    {
+        name: "quiz answer border: status-recorded on surface-default",
+        foreground: "status-recorded",
+        background: "surface-default",
+        kind: "non-text",
+    },
+    {
+        name: "quiz answer border: status-unsupported on surface-default",
+        foreground: "status-unsupported",
+        background: "surface-default",
+        kind: "non-text",
+    },
+    {
+        name: "progress meter: action-bg on surface-interactive-hover",
+        foreground: "action-bg",
+        background: "surface-interactive-hover",
+        kind: "non-text",
     },
     // FBadge (TProvenanceBadge): strong background, inverted text
     {
