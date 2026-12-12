@@ -8,6 +8,7 @@
  * so it announces nothing (the page's status line says "Söker…"). The
  * pulse is off under reduced motion.
  */
+import { FButton } from "@fkui/vue";
 import TProvenanceBadge from "./TProvenanceBadge.vue";
 
 defineProps<{
@@ -44,9 +45,12 @@ defineProps<{
                 </p>
                 <p class="t-fingerspelling__current">&nbsp;</p>
                 <div class="t-live-status"></div>
+                <!-- The player's own buttons, so they wrap at the same width:
+                     FKUI's button carries spinner slots that a look-alike
+                     span would leave out. -->
                 <div class="t-fingerspelling__steps">
-                    <span class="button button--secondary button--medium">Föregående bokstav</span>
-                    <span class="button button--secondary button--medium">Nästa bokstav</span>
+                    <f-button variant="secondary" size="medium" type="button">Föregående bokstav</f-button>
+                    <f-button variant="secondary" size="medium" type="button">Nästa bokstav</f-button>
                 </div>
             </template>
             <t-provenance-badge v-else class="t-skeleton-ghost" status="recorded" :source-label="source ?? ''" />
