@@ -12,13 +12,13 @@
         "name": "app CSS",
         "path": "apps/web/dist/assets/index-[A-Za-z0-9_-]*.css",
         "gzip": true,
-        "limit": "11537 B"
+        "limit": "12906 B"
     },
     {
         "name": "design-system CSS",
         "path": "packages/design-system/dist/*.css",
         "gzip": true,
-        "limit": "3207 B"
+        "limit": "3498 B"
     },
     {
         "name": "design-system components",

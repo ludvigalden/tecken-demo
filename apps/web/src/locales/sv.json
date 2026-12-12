@@ -1,21 +1,24 @@
 {
     "app": {
         "name": "Tecken",
-        "tagline": "Inspelat svenskt teckenspråk för vardagliga fraser",
+        "tagline": "Svenskt teckenspråk, inspelat av människor",
         "skipLink": "Hoppa till huvudinnehållet",
         "navLabel": "Huvudmeny",
-        "footer": "En demonstration av webbutveckling. Den översätter ingenting och ersätter ingen tolk."
+        "footer": "En demonstration av webbutveckling. Den översätter ingenting och ersätter ingen tolk.",
+        "footerNavLabel": "Om tjänsten"
     },
     "nav": {
-        "home": "Sök fras",
+        "home": "Start",
+        "alphabet": "Handalfabetet",
         "fingerspelling": "Fingerstavning",
+        "practice": "Öva",
         "about": "Om",
         "sources": "Källor",
         "accessibility": "Tillgänglighet"
     },
     "lookup": {
-        "heading": "Sök en fras",
-        "intro": "Ett fåtal vardagliga fraser, inspelade av människor. Det stora, fullständiga uppslagsverket är",
+        "heading": "Svenskt teckenspråk, inspelat av människor",
+        "intro": "Här finns ett fåtal vardagliga fraser. Det stora, fullständiga uppslagsverket är",
         "lexikonLink": "Svenskt teckenspråkslexikon",
         "label": "Skriv en fras på svenska",
         "description": "Till exempel ”hej” eller ”jag behöver tvätta lite”. Högst 200 tecken.",
@@ -91,5 +94,142 @@
     "notFound": {
         "heading": "Sidan finns inte",
         "back": "Till startsidan"
+    },
+    "home": {
+        "eyebrow": "Sök, lär och öva",
+        "lead": "Sök en vardaglig fras och se den tecknas, lär dig handalfabetet från A till Ö och öva i din egen takt. Varje klipp är en inspelning av en människa, med källa och licens.",
+        "doHeading": "Det här kan du göra",
+        "features": {
+            "alphabet": {
+                "title": "Lär dig handalfabetet",
+                "body": "Alla {letters} bokstäver, A till Ö. Spela långsamt, upprepa och spegelvänd tills handformen sitter."
+            },
+            "spell": {
+                "title": "Stava ett ord",
+                "body": "Skriv ett namn eller ett ord och se det stavas bokstav för bokstav med handalfabetet."
+            },
+            "practice": {
+                "title": "Öva i din egen takt",
+                "body": "Se ett klipp och välj vad det betyder, eller använd teckenkort. Det du inte kan än kommer tillbaka oftare."
+            }
+        },
+        "stats": {
+            "letters": "bokstäver i handalfabetet",
+            "signs": "tecken och fraser",
+            "clips": "inspelningar, alla med källa och licens"
+        },
+        "promisesHeading": "Så fungerar Tecken",
+        "promises": {
+            "recorded": {
+                "title": "Inspelat, inte genererat",
+                "body": "Tecken visar bara inspelningar av människor som tecknar. Den översätter ingenting och ersätter ingen tolk."
+            },
+            "sourced": {
+                "title": "Källan syns alltid",
+                "body": "Vid varje klipp står vem som gjort det och under vilken licens. Allt annat finns i Svenskt teckenspråkslexikon."
+            },
+            "private": {
+                "title": "Din övning stannar hos dig",
+                "body": "Det du övar på sparas bara i din webbläsare. Inget konto, inga kakor, inget skickas."
+            }
+        },
+        "tryHeading": "Prova direkt",
+        "tryBody": "De här orden och fraserna finns inspelade. Välj en så spelas den upp."
+    },
+    "clip": {
+        "label": "Inspelat tecken: {text}",
+        "hiddenLabel": "Inspelat tecken att känna igen",
+        "play": "Spela",
+        "pause": "Pausa",
+        "again": "Spela igen",
+        "speed": "Hastighet",
+        "rate": "Hastighet {rate}",
+        "rates": {
+            "1": "1×",
+            "0_5": "½×",
+            "0_25": "¼×"
+        },
+        "loop": "Upprepa",
+        "mirror": "Spegelvänd"
+    },
+    "credit": {
+        "recording": "Inspelning:",
+        "source": "Wikimedia Commons"
+    },
+    "alphabet": {
+        "heading": "Handalfabetet",
+        "lead": "Det svenska handalfabetet har en handform för varje bokstav, A till Ö. Det används för att stava namn och ord som saknar ett eget tecken. Välj en bokstav så tecknas den.",
+        "position": "Bokstav {n} av {total}",
+        "letterPrefix": "Bokstaven",
+        "stepLabel": "Föregående och nästa bokstav",
+        "previous": "Föregående:",
+        "next": "Nästa:",
+        "tilesLabel": "Bokstäver A–Ö",
+        "status": {
+            "new": "Inte övad",
+            "seen": "Övad",
+            "learned": "Sitter"
+        },
+        "note": "”Övad” och ”Sitter” kommer från det du har övat på här, och sparas bara i din webbläsare.",
+        "nextHeading": "Nästa steg",
+        "practiceLink": "Öva på handalfabetet",
+        "practiceBody": "Se en bokstav tecknas och välj vilken det är. De du inte kan än kommer tillbaka oftare.",
+        "spellLink": "Stava ett ord",
+        "spellBody": "Se ett namn eller ett ord stavas bokstav för bokstav."
+    },
+    "practice": {
+        "heading": "Öva",
+        "lead": "Se ett klipp och svara på vad det betyder. Det du inte kan än kommer tillbaka snart, det du kan kommer tillbaka mer sällan.",
+        "setupHeading": "Din övning",
+        "progressNone": "Du har inte övat än. Börja med några bokstäver, det går fort.",
+        "progress": "Du har övat på {seen} av {total} tecken och bokstäver. {learned} sitter redan.",
+        "what": "Vad vill du öva på?",
+        "how": "Hur vill du öva?",
+        "decks": {
+            "letters": "Handalfabetet",
+            "signs": "Tecken och fraser",
+            "all": "Allt"
+        },
+        "deckCount": "{n} klipp",
+        "modes": {
+            "choice": "Välj rätt svar",
+            "choiceHint": "Se klippet och välj vad det betyder, bland fyra svar.",
+            "card": "Teckenkort",
+            "cardHint": "Se klippet, tänk efter, vänd kortet och säg själv om du kunde det."
+        },
+        "start": "Börja öva",
+        "forget": "Glöm det jag har övat på",
+        "forgotten": "Det du har övat på är borttaget från den här webbläsaren.",
+        "privacy": "Det du övar på sparas bara i den här webbläsaren (localStorage). Inget skickas till någon server.",
+        "roundLabel": "Övning",
+        "questionOf": "Fråga {n} av {total}",
+        "askLetter": "Vilken bokstav är det?",
+        "askSign": "Vad betyder tecknet?",
+        "markRight": "Rätt svar",
+        "markWrong": "Ditt svar",
+        "turn": "Vänd kortet",
+        "answerIs": "Det är: {text}",
+        "didYouKnow": "Kunde du det?",
+        "knew": "Ja, jag kunde det",
+        "notYet": "Inte än",
+        "right": "Rätt! Det är {text}.",
+        "wrong": "Inte riktigt. Det är {text}.",
+        "cardKnown": "Bra! Det kortet kommer tillbaka om ett tag.",
+        "cardAgain": "Det kortet kommer tillbaka snart.",
+        "rightHint": "Det kommer tillbaka om ett tag, så att du minns det länge.",
+        "wrongHint": "Titta en gång till, gärna långsamt. Det kommer tillbaka snart.",
+        "next": "Nästa",
+        "finish": "Se hur det gick",
+        "quit": "Avsluta övningen",
+        "statusRight": "Rätt svar.",
+        "statusWrong": "Inte riktigt. Det är {text}.",
+        "summaryHeading": "Så här gick det",
+        "summaryEmpty": "Övningen är avslutad",
+        "scoreOf": "av {total} rätt",
+        "summaryAll": "Alla rätt. Snyggt!",
+        "summarySome": "Bra jobbat. Det du inte kunde än kommer tillbaka nästa gång du övar.",
+        "repeatHeading": "Titta på dem igen",
+        "again": "Öva igen",
+        "change": "Välj något annat"
     }
 }

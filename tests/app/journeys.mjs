@@ -15,6 +15,9 @@ import {
 
 export { armCspCollector, axeViolations } from "../design-system/checks.mjs";
 
+/** The start page's h1 (it also holds the phrase search). */
+export const HOME_H1 = "Svenskt teckenspråk, inspelat av människor";
+
 const STATES_DIR = join(import.meta.dirname, "../../docs/design/states");
 const LEXICON_MEDIA = "teckensprakslexikon.su.se/movies/";
 const UTTERANCES = join(import.meta.dirname, "../../content/utterances");
@@ -265,7 +268,9 @@ const NAV = [
     ["Om", /\/om$/u, "Om Tecken"],
     ["Källor", /\/kallor$/u, "Källor och licenser"],
     ["Tillgänglighet", /\/tillganglighet$/u, "Tillgänglighet"],
-    ["Sök fras", /\/$/u, "Sök en fras"],
+    ["Start", /\/$/u, HOME_H1],
+    ["Handalfabetet", /\/handalfabetet$/u, "Handalfabetet"],
+    ["Öva", /\/ova$/u, "Öva"],
     ["Källor", /\/kallor$/u, "Källor och licenser"],
 ];
 
@@ -286,6 +291,20 @@ async function armStability(page) {
         const tracked =
             "header, main h1, main h2, main form, .result-section, .t-sign-result__media, .t-sign-result__info, main video, .t-skeleton--player, footer";
         let pageId = "";
+        // A box is judged where the reader sees it move. In the page's flow
+        // that is its place in the document; inside a header held at the
+        // top (position sticky or fixed) it is its place on the screen,
+        // which scrolling does not change. It stays in here: addInitScript
+        // serialises this function into the page, so nothing outside it
+        // exists there.
+        // eslint-disable-next-line unicorn/consistent-function-scoping -- runs in the page, see above
+        const pageTop = (el, r) => {
+            const held = el.closest("header");
+            const position = held ? getComputedStyle(held).position : "static";
+            return position === "sticky" || position === "fixed"
+                ? r.top
+                : r.top + scrollY;
+        };
         const snap = () => {
             // Boxes are compared within one page only: a navigation replaces
             // the page (and is user input), so a new URL or a new h1 starts
@@ -305,7 +324,7 @@ async function armStability(page) {
                     ? "player"
                     : el.id || `${el.tagName}.${cls}:${text}`;
                 const r = el.getBoundingClientRect();
-                const y = Math.round(r.top + scrollY);
+                const y = Math.round(pageTop(el, r));
                 const box = [
                     Math.round(r.left),
                     y,
@@ -347,7 +366,7 @@ async function armStability(page) {
                 const r = el.getBoundingClientRect();
                 const box = [
                     Math.round(r.left),
-                    Math.round(r.top + scrollY),
+                    Math.round(pageTop(el, r)),
                     Math.round(r.width),
                     Math.round(r.height),
                 ];
@@ -452,7 +471,7 @@ export const JOURNEYS = [
         async run({ page, csp, browserName }) {
             await page.goto("/");
             await expect(
-                page.getByRole("heading", { level: 1, name: "Sök en fras" }),
+                page.getByRole("heading", { level: 1, name: HOME_H1 }),
             ).toBeVisible();
             // The icon sprite takes no layout space: the header starts at
             // the top of the page (an <svg hidden> alone still renders).
@@ -757,9 +776,11 @@ export const JOURNEYS = [
             await expect(
                 page.getByRole("heading", { level: 1, name: "Om Tecken" }),
             ).toBeVisible();
-            await page.getByRole("link", { name: "Sök fras" }).click();
+            await page
+                .getByRole("link", { name: "Start", exact: true })
+                .click();
             await expect(
-                page.getByRole("heading", { level: 1, name: "Sök en fras" }),
+                page.getByRole("heading", { level: 1, name: HOME_H1 }),
             ).toBeVisible();
             await expect(page.locator("main")).not.toContainText("Fyll i text");
             await expect(
@@ -921,8 +942,11 @@ export const JOURNEYS = [
             await armStability(page);
             const cache = new Map();
             const routes = [
-                ["/", (p) => h1(p, "Sök en fras")],
+                ["/", (p) => h1(p, HOME_H1)],
                 ["/fingerstavning", (p) => h1(p, "Fingerstavning")],
+                ["/handalfabetet", (p) => h1(p, "Handalfabetet")],
+                ["/handalfabetet/ouml", (p) => h1(p, "Handalfabetet")],
+                ["/ova", (p) => h1(p, "Öva")],
                 ["/om", (p) => h1(p, "Om Tecken")],
                 ["/kallor", (p) => h1(p, "Källor och licenser")],
                 ["/tillganglighet", (p) => h1(p, "Tillgänglighet")],
@@ -954,7 +978,7 @@ export const JOURNEYS = [
                     // navigation never commits; then it watches the new page
                     // for longer than the API delay.
                     await page.goto("/");
-                    await expect(h1(page, "Sök en fras")).toBeVisible();
+                    await expect(h1(page, HOME_H1)).toBeVisible();
                     await readStability(page, 200);
                     for (const [name, url, heading] of NAV) {
                         await page
@@ -975,7 +999,7 @@ export const JOURNEYS = [
                     // Browser back through the whole chain, then forward
                     // again.
                     const visited = [
-                        [/\/$/u, "Sök en fras"],
+                        [/\/$/u, HOME_H1],
                         ...NAV.map(([, u, h]) => [u, h]),
                     ];
                     const history = [
@@ -1114,8 +1138,11 @@ export const JOURNEYS = [
             await cacheApi(page, new Map(), 0);
             const noMatch = "Ingen inspelning för den frasen";
             const routes = [
-                ["/", (p) => h1(p, "Sök en fras")],
+                ["/", (p) => h1(p, HOME_H1)],
                 ["/fingerstavning", (p) => h1(p, "Fingerstavning")],
+                ["/handalfabetet", (p) => h1(p, "Handalfabetet")],
+                ["/handalfabetet/ouml", (p) => h1(p, "Handalfabetet")],
+                ["/ova", (p) => h1(p, "Öva")],
                 ["/om", (p) => h1(p, "Om Tecken")],
                 ["/kallor", (p) => h1(p, "Källor och licenser")],
                 ["/tillganglighet", (p) => h1(p, "Tillgänglighet")],
@@ -1168,10 +1195,21 @@ export const JOURNEYS = [
         },
     },
     {
-        name: "less scrolling: on a laptop screen, an empty page and a short page do not scroll",
+        name: "less scrolling: on a laptop screen, a short page does not scroll and the start page's search is above the fold",
         async run({ page }) {
             await page.setViewportSize({ width: 1280, height: 800 });
-            for (const path of ["/", "/fingerstavning", "/finns-inte"]) {
+            // The start page goes on below the fold (what a visitor can do
+            // here), but its search, the page's first task, is in view.
+            await page.goto("/");
+            const submit = page.getByRole("button", {
+                name: "Sök",
+                exact: true,
+            });
+            await expect(submit).toBeInViewport({ ratio: 1 });
+            await expect(
+                page.getByLabel("Skriv en fras på svenska"),
+            ).toBeInViewport({ ratio: 1 });
+            for (const path of ["/fingerstavning", "/finns-inte"]) {
                 await page.goto(path);
                 await expect(
                     page.getByRole("heading", { level: 1 }),
@@ -1266,7 +1304,262 @@ export const JOURNEYS = [
             expect(anyLexicon).toEqual([]);
         },
     },
+    {
+        name: "start page: says what a visitor can do, and a recorded phrase starts a search",
+        async run({ page, csp }) {
+            await page.goto("/");
+            await expect(h1(page, HOME_H1)).toBeVisible();
+            await expect(
+                page.getByRole("heading", {
+                    level: 2,
+                    name: "Det här kan du göra",
+                }),
+            ).toBeVisible();
+            for (const name of [
+                "Lär dig handalfabetet",
+                "Stava ett ord",
+                "Öva i din egen takt",
+            ]) {
+                await expect(page.getByRole("link", { name })).toBeVisible();
+            }
+            await expectCleanState(page, csp);
+            await page
+                .getByRole("link", { name: corpus("hej").text_sv, exact: true })
+                .click();
+            await expect(page).toHaveURL(/\/\?q=hej$/u);
+            await expect(
+                page.getByRole("heading", { name: "Inspelat yttrande: hej" }),
+            ).toBeVisible();
+            // The start page's sections give way to the result.
+            await expect(
+                page.getByRole("heading", { name: "Det här kan du göra" }),
+            ).toHaveCount(0);
+        },
+    },
+    {
+        name: "alphabet: a letter is chosen by link, the URL and clip follow, and the study controls say their state",
+        async run({ page, csp }) {
+            await page.goto("/handalfabetet");
+            await expect(h1(page, "Handalfabetet")).toBeVisible();
+            const tiles = page.getByRole("navigation", {
+                name: "Bokstäver A–Ö",
+            });
+            await expect(tiles.getByRole("link")).toHaveCount(29);
+            await expect(
+                page.getByRole("heading", { level: 2, name: "Bokstaven A" }),
+            ).toBeVisible();
+            await expectCleanState(page, csp);
+
+            // Keyboard: focus the tile for B and follow it with Enter.
+            const b = tiles.getByRole("link", { name: /^B\b/u });
+            await b.focus();
+            await page.keyboard.press("Enter");
+            await expect(page).toHaveURL(/\/handalfabetet\/b$/u);
+            await expect(
+                page.getByRole("heading", { level: 2, name: "Bokstaven B" }),
+            ).toBeVisible();
+            await expect(b).toHaveAttribute("aria-current", "true");
+            const caption = corpus("letter-b").caption.text;
+            await expect(page.locator(".sign-clip__caption")).toHaveText(
+                caption,
+            );
+
+            const mirror = page.getByRole("button", { name: "Spegelvänd" });
+            await expect(mirror).toHaveAttribute("aria-pressed", "false");
+            await mirror.click();
+            await expect(mirror).toHaveAttribute("aria-pressed", "true");
+            const slow = page.getByRole("button", { name: "Hastighet ½×" });
+            await slow.click();
+            await expect(slow).toHaveAttribute("aria-pressed", "true");
+            await expect
+                .poll(() =>
+                    page.locator("main video").evaluate((v) => v.playbackRate),
+                )
+                .toBe(0.5);
+            const loop = page.getByRole("button", { name: "Upprepa" });
+            await loop.click();
+            await expect(loop).toHaveAttribute("aria-pressed", "true");
+            expect(
+                await page.locator("main video").evaluate((v) => v.loop),
+            ).toBe(true);
+
+            // Next letter by its link; history steps back to B.
+            await page.getByRole("link", { name: "Nästa: C" }).click();
+            await expect(page).toHaveURL(/\/handalfabetet\/c$/u);
+            await page.goBack();
+            await expect(
+                page.getByRole("heading", { level: 2, name: "Bokstaven B" }),
+            ).toBeVisible();
+            await expectCleanState(page, csp);
+        },
+    },
+    {
+        name: "alphabet: an unknown letter in the URL is the not-found page",
+        async run({ page }) {
+            await page.goto("/handalfabetet/xx");
+            await expect(h1(page, "Sidan finns inte")).toBeVisible();
+        },
+    },
+    {
+        name: "practice: a round of choices answers in words, hides the answer until then and saves only in this browser",
+        async run({ page, csp }) {
+            const offOrigin = [];
+            page.on("request", (r) => {
+                if (!r.url().startsWith("https://127.0.0.1")) {
+                    offOrigin.push(r.url());
+                }
+            });
+            await page.goto("/ova");
+            await expect(h1(page, "Öva")).toBeVisible();
+            await expect(
+                page.getByText("Du har inte övat än", { exact: false }),
+            ).toBeVisible();
+            await expectCleanState(page, csp);
+            await page.getByRole("button", { name: "Börja öva" }).click();
+
+            const question = page.getByRole("heading", {
+                level: 2,
+                name: "Vilken bokstav är det?",
+            });
+            await expect(question).toBeFocused();
+            await expect(page.getByText("Fråga 1 av 10")).toBeVisible();
+            // The answer is hidden: no caption, and a cover over the
+            // letter the recording shows in its corner.
+            await expect(page.locator(".sign-clip__caption")).toHaveCount(0);
+            await expect(page.locator(".sign-clip__cover")).toBeVisible();
+            await expect(
+                page.getByRole("img", {
+                    name: "Inspelat tecken att känna igen",
+                }),
+            ).toBeVisible();
+            await expectCleanState(page, csp);
+
+            // With no progress the first card is the first letter.
+            const choices = page.locator(".choices button");
+            await expect(choices).toHaveCount(4);
+            await page
+                .locator(".choices")
+                .getByRole("button", { name: "A", exact: true })
+                .click();
+            const verdict = page.locator(".verdict");
+            await expect(verdict).toBeFocused();
+            await expect(verdict).toContainText("Rätt! Det är A.");
+            await expect(page.getByRole("status")).toHaveText("Rätt svar.");
+            await expect(
+                page.getByRole("button", { name: /^A Rätt svar$/u }),
+            ).toHaveAttribute("aria-disabled", "true");
+            await expect(page.locator(".sign-clip__caption")).toHaveText(
+                corpus("letter-a").caption.text,
+            );
+            await expectCleanState(page, csp);
+
+            const saved = await page.evaluate(() =>
+                JSON.parse(localStorage.getItem("tecken:practice:v1") ?? "{}"),
+            );
+            expect(saved["letter-a"]).toMatchObject({
+                box: 1,
+                seen: 1,
+                known: 1,
+            });
+
+            await page
+                .getByRole("button", { name: "Nästa", exact: true })
+                .click();
+            await expect(page.getByText("Fråga 2 av 10")).toBeVisible();
+            await page
+                .getByRole("button", { name: "Avsluta övningen" })
+                .click();
+            const summary = page.getByRole("heading", {
+                level: 2,
+                name: "Så här gick det",
+            });
+            await expect(summary).toBeFocused();
+            await expect(page.locator(".score")).toHaveText(/1\s*av 1 rätt/u);
+            await expectCleanState(page, csp);
+
+            // The alphabet shows the letter as practised.
+            await page.goto("/handalfabetet");
+            await expect(
+                page
+                    .getByRole("navigation", { name: "Bokstäver A–Ö" })
+                    .getByRole("link", { name: /^A\s*Övad$/u }),
+            ).toBeVisible();
+
+            // Forgetting removes it from the browser.
+            await page.goto("/ova");
+            await page
+                .getByRole("button", { name: "Glöm det jag har övat på" })
+                .click();
+            await expect(page.getByRole("status")).toContainText("borttaget");
+            expect(
+                await page.evaluate(() =>
+                    localStorage.getItem("tecken:practice:v1"),
+                ),
+            ).toBeNull();
+            expect(offOrigin).toEqual([]);
+        },
+    },
+    {
+        name: "practice: flashcards are turned and graded by the visitor, by keyboard",
+        async run({ page, csp }) {
+            await page.goto("/ova?lek=tecken");
+            await expect(
+                page.getByRole("radio", { name: /Tecken och fraser/u }),
+            ).toBeChecked();
+            await page.getByRole("radio", { name: /Teckenkort/u }).check();
+            await page.getByRole("button", { name: "Börja öva" }).click();
+            await expect(
+                page.getByRole("heading", {
+                    level: 2,
+                    name: "Vad betyder tecknet?",
+                }),
+            ).toBeFocused();
+            await page.keyboard.press("Tab");
+            // Tab reaches the clip's controls, then the turn button.
+            const turn = page.getByRole("button", { name: "Vänd kortet" });
+            await turn.focus();
+            await page.keyboard.press("Enter");
+            const first = corpus("annat");
+            await expect(page.locator(".verdict")).toBeFocused();
+            await expect(page.locator(".verdict")).toContainText(
+                `Det är: ${first.text_sv}`,
+            );
+            await page.getByRole("button", { name: "Inte än" }).click();
+            await expect(page.locator(".verdict")).toContainText(
+                "Det kortet kommer tillbaka snart.",
+            );
+            await expectCleanState(page, csp);
+        },
+    },
+    {
+        name: "reduced motion: practice and alphabet clips wait for play",
+        async run({ page }) {
+            await page.emulateMedia({ reducedMotion: "reduce" });
+            await page.goto("/handalfabetet/b");
+            await expect(
+                page.getByRole("heading", { level: 2, name: "Bokstaven B" }),
+            ).toBeVisible();
+            await page.waitForTimeout(800);
+            expect(
+                await page.locator("main video").evaluate((v) => v.paused),
+            ).toBe(true);
+            await page
+                .getByRole("button", { name: "Spela", exact: true })
+                .click();
+            await expect(
+                page.getByRole("button", { name: "Pausa", exact: true }),
+            ).toBeVisible();
+            await page.goto("/ova");
+            await page.getByRole("button", { name: "Börja öva" }).click();
+            await page.waitForTimeout(800);
+            expect(
+                await page.locator("main video").evaluate((v) => v.paused),
+            ).toBe(true);
+        },
+    },
     ...[
+        ["/handalfabetet", "Handalfabetet"],
+        ["/ova", "Öva"],
         ["/om", "Om Tecken"],
         ["/kallor", "Källor och licenser"],
         ["/tillganglighet", "Tillgänglighet"],
@@ -1296,7 +1589,7 @@ export const JOURNEYS = [
 export async function axeNegativeControl(page) {
     await page.goto("/");
     await expect(
-        page.getByRole("heading", { level: 1, name: "Sök en fras" }),
+        page.getByRole("heading", { level: 1, name: HOME_H1 }),
     ).toBeVisible();
     await page.evaluate(() => {
         const img = document.createElement("img");

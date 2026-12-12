@@ -1,11 +1,11 @@
 import { nextTick } from "vue";
-import { createRouter, createWebHistory } from "vue-router";
 import type {
     RouteComponent,
     RouteLocationNormalized,
     Router,
     RouterHistory,
 } from "vue-router";
+import { createRouter, createWebHistory } from "vue-router";
 import { primeMatch } from "./api/client";
 import { phraseFromQuery, wordFromQuery } from "./route-query";
 
@@ -60,6 +60,20 @@ export const routes = [
         meta: { title: "nav.fingerspelling" },
     },
     {
+        // The letter is part of the path (/handalfabetet/b), so a letter can
+        // be linked and history steps through the letters looked at.
+        path: "/handalfabetet/:bokstav(a|b|c|d|e|f|g|h|i|j|k|l|m|n|o|p|q|r|s|t|u|v|w|x|y|z|aring|auml|ouml)?",
+        name: "alphabet",
+        component: () => import("./views/AlphabetView.vue"),
+        meta: { title: "nav.alphabet" },
+    },
+    {
+        path: "/ova",
+        name: "practice",
+        component: () => import("./views/PracticeView.vue"),
+        meta: { title: "nav.practice" },
+    },
+    {
         path: "/om",
         name: "about",
         component: () => import("./views/AboutView.vue"),
@@ -91,6 +105,8 @@ export const routes = [
 /**
  * After every client-side navigation (not the first load), move focus to
  * the page's h1 so keyboard and screen-reader users start at the new page.
+ * Choosing another letter on the alphabet page is not a new page: the
+ * view keeps focus where the visitor is (see AlphabetView).
  */
 export function makeRouter(
     history: RouterHistory = createWebHistory(),
@@ -98,12 +114,15 @@ export function makeRouter(
 ): Router {
     const router = createRouter({ history, routes });
     let first = true;
-    router.afterEach(async (to) => {
+    router.afterEach(async (to, from) => {
         const title =
             typeof to.meta.title === "string" ? translate(to.meta.title) : "";
         document.title = title ? `${title} – Tecken` : "Tecken";
         if (first) {
             first = false;
+            return;
+        }
+        if (to.name === "alphabet" && from.name === "alphabet") {
             return;
         }
         await nextTick();

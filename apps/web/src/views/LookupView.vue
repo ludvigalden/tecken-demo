@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import { storeToRefs } from "pinia";
-import { useI18n } from "vue-i18n";
 import { ValidationService } from "@fkui/logic";
 import { FButton, FTextField, FValidationForm, useModal } from "@fkui/vue";
 import TLiveStatus from "@ludvigalden-demo/tecken-design-system/components/TLiveStatus.vue";
 import TSignResultSkeleton from "@ludvigalden-demo/tecken-design-system/components/TSignResultSkeleton.vue";
-import { useLookupStore } from "../stores/lookup";
-import SuggestConfirmModal from "../components/SuggestConfirmModal.vue";
+import { storeToRefs } from "pinia";
+import { useI18n } from "vue-i18n";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import type { Utterance } from "../api/client";
-import UtteranceResult from "../components/UtteranceResult.vue";
-import UnsupportedResult from "../components/UnsupportedResult.vue";
 import FingerspellingResult from "../components/FingerspellingResult.vue";
-import { revealResult } from "./reveal-result";
+import HomeSections from "../components/HomeSections.vue";
+import SuggestConfirmModal from "../components/SuggestConfirmModal.vue";
+import UnsupportedResult from "../components/UnsupportedResult.vue";
+import UtteranceResult from "../components/UtteranceResult.vue";
+import counts from "../generated/counts.json";
 import { phraseFromQuery } from "../route-query";
+import { useLookupStore } from "../stores/lookup";
+import { revealResult } from "./reveal-result";
 
 /**
  * The URL is the single source of truth for the search: a submit writes
@@ -132,26 +134,41 @@ async function onRetry(): Promise<void> {
 </script>
 
 <template>
-    <h1 class="t-focus-target" tabindex="-1">{{ t("lookup.heading") }}</h1>
-    <p class="lookup-intro">
-        {{ t("lookup.intro") }}
-        <a href="https://teckensprakslexikon.su.se/" rel="noopener noreferrer">{{ t("lookup.lexikonLink") }}</a
-        >.
-    </p>
-    <f-validation-form @submit="onSubmit">
-        <f-text-field
-            id="phrase"
-            v-model="phrase"
-            v-validation.required.maxLength="{ maxLength: { length: 200 } }"
-            maxlength="200"
-        >
-            <template #default>{{ t("lookup.label") }}</template>
-            <template #description="{ descriptionClass }">
-                <span :class="descriptionClass">{{ t("lookup.description") }}</span>
-            </template>
-        </f-text-field>
-        <f-button variant="primary" size="medium" type="submit">{{ t("lookup.submit") }}</f-button>
-    </f-validation-form>
+    <div class="hero">
+        <div class="hero__main">
+            <p class="eyebrow">{{ t("home.eyebrow") }}</p>
+            <h1 class="t-focus-target" tabindex="-1">{{ t("lookup.heading") }}</h1>
+            <p class="lead">{{ t("home.lead") }}</p>
+            <f-validation-form @submit="onSubmit">
+                <f-text-field
+                    id="phrase"
+                    v-model="phrase"
+                    v-validation.required.maxLength="{ maxLength: { length: 200 } }"
+                    maxlength="200"
+                >
+                    <template #default>{{ t("lookup.label") }}</template>
+                    <template #description="{ descriptionClass }">
+                        <span :class="descriptionClass">{{ t("lookup.description") }}</span>
+                    </template>
+                </f-text-field>
+                <f-button variant="primary" size="medium" type="submit">{{ t("lookup.submit") }}</f-button>
+            </f-validation-form>
+            <p class="lookup-intro">
+                {{ t("lookup.intro") }}
+                <a href="https://teckensprakslexikon.su.se/" rel="noopener noreferrer">{{ t("lookup.lexikonLink") }}</a
+                >.
+            </p>
+        </div>
+        <aside v-if="state === 'idle' && !queryText()" class="hero__try" aria-labelledby="try-heading">
+            <h2 id="try-heading">{{ t("home.tryHeading") }}</h2>
+            <p>{{ t("home.tryBody") }}</p>
+            <ul class="chips">
+                <li v-for="text in counts.phrases" :key="text">
+                    <router-link class="chip" :to="{ path: '/', query: { q: text } }">{{ text }}</router-link>
+                </li>
+            </ul>
+        </aside>
+    </div>
 
     <t-live-status :message="status" />
 
@@ -195,4 +212,6 @@ async function onRetry(): Promise<void> {
             {{ t("lookup.retry") }}
         </f-button>
     </section>
+
+    <home-sections v-if="state === 'idle' && !queryText()" />
 </template>
