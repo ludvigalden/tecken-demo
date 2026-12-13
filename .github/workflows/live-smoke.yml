@@ -1,0 +1,53 @@
+name: Live smoke
+
+# The deploy's live browser smoke, on demand and narrowed: one browser and
+# the tests whose titles match, against the deployed site, from any ref.
+# The full smoke runs every browser and every test after each deploy and
+# takes about 25 minutes; this checks one failing journey in a few.
+# Read-only: it deploys nothing and changes nothing on the site.
+
+on:
+    workflow_dispatch:
+        inputs:
+            browser:
+                description: "Playwright project"
+                type: choice
+                options: [webkit, chromium, firefox]
+                default: webkit
+            grep:
+                description: "Run only the tests whose titles match (a regular expression)"
+                default: "camera"
+
+permissions:
+    contents: read
+
+defaults:
+    run:
+        shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+    smoke:
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            # v7.0.1
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+              # v7.1.0
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+            - run: npm ci
+            - name: Install the chosen browser
+              env:
+                  BROWSER: ${{ inputs.browser }}
+              run: npx playwright install --with-deps "$BROWSER"
+            - name: Live browser smoke against the deployed URL
+              env:
+                  TECKEN_LIVE_URL: https://tecken.demo.ludvigalden.com
+                  BROWSER: ${{ inputs.browser }}
+                  GREP: ${{ inputs.grep }}
+              run: |
+                  cd tests
+                  npx playwright test -c live/playwright.live.config.mjs \
+                      --project "$BROWSER" --grep "$GREP" --reporter=list
