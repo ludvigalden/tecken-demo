@@ -309,8 +309,7 @@ function installFakeCamera(bytes) {
     if (!devices) {
         return;
     }
-    Object.assign(globalThis, { fakeCameraInstalled: true });
-    devices.getUserMedia = async () => {
+    const fake = async () => {
         // What the fake camera got to, read back if the test fails.
         const state = { drawn: 0, size: "", error: "" };
         Object.assign(globalThis, { fakeCamera: state });
@@ -339,6 +338,23 @@ function installFakeCamera(bytes) {
         Object.assign(globalThis, { fakeCameraCanvas: canvas });
         return canvas.captureStream(15);
     };
+    // A plain assignment can fail without a word where an engine keeps the
+    // method on the prototype as read-only, so define it on both, and say
+    // it is installed only once the page would really call it.
+    for (const target of [devices, Object.getPrototypeOf(devices)]) {
+        try {
+            Object.defineProperty(target, "getUserMedia", {
+                configurable: true,
+                writable: true,
+                value: fake,
+            });
+        } catch {
+            // The other target may still take it.
+        }
+    }
+    Object.assign(globalThis, {
+        fakeCameraInstalled: navigator.mediaDevices.getUserMedia === fake,
+    });
 }
 
 /**
@@ -1838,6 +1854,18 @@ export const JOURNEYS = [
                 logged.push("test: the fake camera was installed after load");
                 await page.evaluate(installFakeCamera, held);
             }
+            const fakeState = () =>
+                page.evaluate(() =>
+                    JSON.stringify({
+                        installed: globalThis.fakeCameraInstalled ?? null,
+                        native: String(
+                            navigator.mediaDevices?.getUserMedia,
+                        ).includes("[native code]"),
+                    }),
+                );
+            logged.push(
+                `test: before start, the fake camera ${await fakeState()}`,
+            );
             // The landmarker needs WebGL 2, which headless engines on a CI
             // runner may lack: there the page must say so and load nothing.
             const webgl = await hasWebGl2(page);
@@ -1892,6 +1920,9 @@ export const JOURNEYS = [
                 }
             } catch (error) {
                 const shown = await page.locator("main").textContent();
+                logged.push(
+                    `test: at failure, the fake camera ${await fakeState()}`,
+                );
                 const camera = await page.evaluate(() =>
                     JSON.stringify(globalThis.fakeCamera ?? null),
                 );
