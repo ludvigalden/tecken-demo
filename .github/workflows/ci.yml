@@ -18,7 +18,7 @@ defaults:
 
 jobs:
     static:
-        runs-on: ubuntu-latest
+        runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
         steps:
             - name: Record start
               run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
@@ -101,7 +101,7 @@ jobs:
                   echo "static: $(( $(date +%s) - START ))s" >> "$GITHUB_STEP_SUMMARY"
 
     unit:
-        runs-on: ubuntu-latest
+        runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
         steps:
             - name: Record start
               run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
@@ -127,7 +127,7 @@ jobs:
                   echo "unit: $(( $(date +%s) - START ))s" >> "$GITHUB_STEP_SUMMARY"
 
     drift:
-        runs-on: ubuntu-latest
+        runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
         steps:
             - name: Record start
               run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
@@ -155,7 +155,7 @@ jobs:
                   echo "drift: $(( $(date +%s) - START ))s" >> "$GITHUB_STEP_SUMMARY"
 
     release-dry-run:
-        runs-on: ubuntu-latest
+        runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
         steps:
             - name: Record start
               run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
@@ -180,7 +180,7 @@ jobs:
                   echo "release-dry-run: $(( $(date +%s) - START ))s" >> "$GITHUB_STEP_SUMMARY"
 
     browser:
-        runs-on: ubuntu-latest
+        runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
         steps:
             - name: Record start
               run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
@@ -216,7 +216,7 @@ jobs:
                   echo "browser: $(( $(date +%s) - START ))s" >> "$GITHUB_STEP_SUMMARY"
 
     perf:
-        runs-on: ubuntu-latest
+        runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
         steps:
             - name: Record start
               run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
@@ -263,7 +263,7 @@ jobs:
                   echo "perf: $(( $(date +%s) - START ))s" >> "$GITHUB_STEP_SUMMARY"
 
     image:
-        runs-on: ubuntu-latest
+        runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
         steps:
             - name: Record start
               run: echo "START=$(date +%s)" >> "$GITHUB_ENV"

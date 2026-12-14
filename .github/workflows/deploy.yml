@@ -26,7 +26,7 @@ defaults:
 
 jobs:
     deploy:
-        runs-on: ubuntu-latest
+        runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
         environment:
             name: production
             url: ${{ steps.app.outputs.url }}
@@ -134,7 +134,7 @@ jobs:
 
     smoke:
         needs: deploy
-        runs-on: ubuntu-latest
+        runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
         steps:
             - name: Record start
               run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
