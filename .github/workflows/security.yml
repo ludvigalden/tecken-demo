@@ -18,7 +18,7 @@ defaults:
 
 jobs:
     visibility:
-        runs-on: ubuntu-latest
+        runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
         outputs:
             public: ${{ steps.vis.outputs.public }}
         steps:
@@ -36,7 +36,7 @@ jobs:
             GH_TOKEN: ${{ github.token }}
 
     audit:
-        runs-on: ubuntu-latest
+        runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
         steps:
             - name: Record start
               run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
@@ -57,7 +57,7 @@ jobs:
     dependency-review:
         needs: visibility
         if: github.event_name == 'pull_request' && needs.visibility.outputs.public == 'true'
-        runs-on: ubuntu-latest
+        runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
         steps:
             - name: Record start
               run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
@@ -73,7 +73,7 @@ jobs:
     dependency-review-elided:
         needs: visibility
         if: github.event_name == 'pull_request' && needs.visibility.outputs.public != 'true'
-        runs-on: ubuntu-latest
+        runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
         steps:
             - name: Loud elision
               run: |

@@ -16,7 +16,7 @@ defaults:
 
 jobs:
     visibility:
-        runs-on: ubuntu-latest
+        runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
         outputs:
             public: ${{ steps.vis.outputs.public }}
         steps:
@@ -36,7 +36,7 @@ jobs:
     analyze:
         needs: visibility
         if: needs.visibility.outputs.public == 'true'
-        runs-on: ubuntu-latest
+        runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
         permissions:
             contents: read
             actions: read
@@ -62,7 +62,7 @@ jobs:
     analyze-elided:
         needs: visibility
         if: needs.visibility.outputs.public != 'true'
-        runs-on: ubuntu-latest
+        runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
         steps:
             - name: Loud elision
               run: |

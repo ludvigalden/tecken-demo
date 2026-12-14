@@ -27,7 +27,7 @@ defaults:
 
 jobs:
     smoke:
-        runs-on: ubuntu-latest
+        runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
         timeout-minutes: 20
         steps:
             # v7.0.1
