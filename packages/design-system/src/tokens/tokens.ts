@@ -103,7 +103,8 @@ export const radius = {
 /**
  * Component sizes: the smallest comfortable box of a repeated item (a letter
  * tile, a feature card, an answer choice), the measure of running text, and
- * the hairline that draws rules and quiet borders.
+ * the hairline that draws rules and quiet borders. A control is the height
+ * of an FKUI button, which a text field beside it in one row matches.
  */
 export const sizes = {
     hairline: "0.0625rem",
@@ -112,6 +113,7 @@ export const sizes = {
     "card-min": "15rem",
     "choice-min": "8rem",
     "target-min": "2.75rem",
+    control: "3rem",
     measure: "40rem",
     frame: "72rem",
 } as const;
