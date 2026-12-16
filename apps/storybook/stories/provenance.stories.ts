@@ -57,11 +57,23 @@ function fingerspelling(): VNode {
     });
 }
 
-export const BadgeInspelad: StoryObj = { render: () => badgeRecorded };
-export const BadgeLank: StoryObj = { render: () => badgeLinkOut };
+// Export names are ASCII (they make the story ids the tests use); `name`
+// is what the sidebar shows, in Swedish with its own letters.
+export const BadgeInspelad: StoryObj = {
+    name: "Badge: inspelad källa",
+    render: () => badgeRecorded,
+};
+export const BadgeLank: StoryObj = {
+    name: "Badge: länk till källa",
+    render: () => badgeLinkOut,
+};
 export const BadgeIngenInspelning: StoryObj = {
+    name: "Badge: ingen inspelning",
     render: () => badgeUnsupported,
 };
-export const Kallpanel: StoryObj = { render: () => panel };
-export const Statusrad: StoryObj = { render: () => status };
-export const Fingerstavning: StoryObj = { render: () => fingerspelling };
+export const Kallpanel: StoryObj = { name: "Källpanel", render: () => panel };
+export const Statusrad: StoryObj = { name: "Statusrad", render: () => status };
+export const Fingerstavning: StoryObj = {
+    name: "Fingerstavning",
+    render: () => fingerspelling,
+};

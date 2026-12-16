@@ -44,6 +44,31 @@ for (const target of stories) {
     });
 }
 
+test("manager page: CSP clean and themed from the tokens", async ({
+    context,
+    page,
+}) => {
+    const csp = await armCspCollector(context);
+    await page.goto("/designsystem/");
+    await expect(
+        page.getByRole("link", { name: /Tecken · designsystem/u }),
+    ).toBeVisible();
+    // The story frame has loaded, so every manager style has been written.
+    await page
+        .frameLocator("#storybook-preview-iframe")
+        .locator("#storybook-root > *")
+        .first()
+        .waitFor();
+    expect(csp.get(page) ?? []).toEqual([]);
+    // Unstyled, the sidebar would be the browser's white with a serif font.
+    const sidebar = await page.locator(".sidebar-container").evaluate((e) => {
+        const c = getComputedStyle(e);
+        return { background: c.backgroundColor, font: c.fontFamily };
+    });
+    expect(sidebar.background).not.toBe("rgba(0, 0, 0, 0)");
+    expect(sidebar.font).not.toMatch(BROWSER_DEFAULT_FONTS);
+});
+
 test("tokens-plain-html: axe + CSP clean, typography from tokens", async ({
     context,
     page,

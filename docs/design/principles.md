@@ -103,9 +103,22 @@ The application runs under `style-src 'self'`, no inline styles. Storybook
 (served under `/designsystem/`) has a path-scoped policy that admits its fixed
 inline blocks by sha256 hash, computed at build time — never `unsafe-*`.
 Storybook's integrated addons that write runtime styles (highlight, measure,
-outline, backgrounds, viewport) are disabled, since runtime styles cannot be
-hashed; the accessibility check runs as axe in Playwright over every built
-story in Chromium, Firefox and WebKit.
+outline, backgrounds, viewport) are disabled; the accessibility check runs as
+axe in Playwright over every built story in Chromium, Firefox and WebKit.
+
+The manager page (the sidebar and toolbar) does style itself at run time, and
+each part is admitted without loosening the policy:
+
+- Emotion, in its speedy mode, creates empty `<style>` elements and fills them
+  through the CSS object model, which the policy does not govern; the hash of
+  the empty string admits the element.
+- A few blocks with fixed text (react-aria's pressable and scroll-lock rules,
+  Radix's scroll area) are read from the built manager bundle and hashed;
+  the build fails if it finds none, so a Storybook upgrade cannot silently
+  leave the manager unstyled.
+- The theme (`apps/storybook/.storybook/manager.ts`) takes its colours and
+  font from the design tokens, and its one extra rule is a constructed
+  stylesheet, which the policy does not govern either.
 
 The `/designsystem/` policy differs from the base policy in exactly three
 directives, all asserted in `services/api/src/security-headers.test.ts`:
