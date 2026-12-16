@@ -11,7 +11,6 @@ function recorded(): VNode {
     return h(TSignVideo, {
         id: record.id,
         label: "hej",
-        captionText: record.caption?.text,
         sources: {
             mp4,
             webm: record.video_alt?.file.replace(/^content/, "") ?? "",

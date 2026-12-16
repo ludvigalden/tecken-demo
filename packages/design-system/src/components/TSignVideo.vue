@@ -17,7 +17,10 @@ import { onBeforeUnmount, onMounted, useTemplateRef } from "vue";
  * - The video is capped at 80 % of the small viewport height, so the whole
  *   clip and its controls always fit on screen.
  * - A human-visible label names the utterance; no meaning is carried by
- *   colour alone.
+ *   colour alone. It is heard once: the visible label is hidden (not a
+ *   figcaption, which would still name a figure) and the video is named
+ *   "<label> — inspelat tecken", or just "Inspelat tecken" with
+ *   `labelInContext`.
  *
  * The component takes only what it renders (URLs and text), so any source
  * of clips — content records, the API's wire shape — can drive it without
@@ -40,8 +43,8 @@ const props = defineProps<{
     id: string;
     /** Heading shown above the video. */
     label: string;
-    /** Caption text, used in the accessible name. */
-    captionText?: string | undefined;
+    /** A heading or status line beside the clip already says the label. */
+    labelInContext?: boolean;
     sources: SignVideoSources;
     /** Start muted on mount, unless the user prefers reduced motion. */
     autoplay?: boolean;
@@ -165,15 +168,15 @@ defineExpose({
 </script>
 
 <template>
-    <figure class="t-sign-video">
-        <figcaption>{{ props.label }}</figcaption>
+    <div class="t-sign-video">
+        <p class="t-sign-video__label" aria-hidden="true">{{ props.label }}</p>
         <video
             ref="video"
             controls
             playsinline
             :preload="props.autoplay ? 'auto' : 'none'"
             :poster="props.sources.poster"
-            :aria-label="`${props.label} — inspelat tecken${props.captionText ? `, ${props.captionText}` : ''}`"
+            :aria-label="props.labelInContext ? 'Inspelat tecken' : `${props.label} — inspelat tecken`"
             @play="onPlay"
             @pause="onPause"
             @ended="reportEnd"
@@ -184,5 +187,5 @@ defineExpose({
             <source :src="props.sources.webm" type="video/webm" />
             <track kind="captions" srclang="sv" label="Svenska" :src="props.sources.captions" default />
         </video>
-    </figure>
+    </div>
 </template>

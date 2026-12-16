@@ -99,7 +99,7 @@ in the manual session, **n/a** = not applicable, with the reason.
 | 3.3.7  | Redundant Entry                           | A (2.2)  | n/a: no multi-step process                                                                                                                                             |
 | 3.3.8  | Accessible Authentication (Minimum)       | AA (2.2) | n/a: no authentication                                                                                                                                                 |
 | 4.1.1  | Parsing                                   | A        | n/a: obsolete in WCAG 2.2; html-validate runs in CI                                                                                                                    |
-| 4.1.2  | Name, Role, Value                         | A        | auto: axe (`button-name`, `aria-*`), dialog role and name in the Mode B journey. manual: screen reader                                                                 |
+| 4.1.2  | Name, Role, Value                         | A        | auto: axe (`button-name`, `aria-*`), dialog role and name in the Mode B journey, phrase and letter named once. manual: screen reader                                   |
 | 4.1.3  | Status Messages                           | AA       | auto: every state journey asserts the `role="status"` text. manual: NVDA announces it                                                                                  |
 
 ## Other automated guarantees (not WCAG criteria)

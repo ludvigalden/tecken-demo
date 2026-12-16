@@ -18,6 +18,8 @@ import type { SignVideoSources } from "./TSignVideo.vue";
  * - "Föregående" and "Nästa bokstav" step by hand (FKUI buttons, keyboard
  *   operable); every step is announced through a polite live status line.
  * - The current letter is also shown as text, never colour alone.
+ * - The letter is heard once, in the status line; the clip and the big
+ *   letter don't repeat it.
  * - Same layout and video size as every other result (TSignResult).
  */
 
@@ -25,7 +27,6 @@ export interface FingerspellingLetter {
     id: string;
     /** The letter, lower case, e.g. "å". */
     letter: string;
-    captionText?: string | undefined;
     sources: SignVideoSources;
 }
 
@@ -100,7 +101,7 @@ function next(): void {
                 :key="current.id"
                 :id="current.id"
                 :label="`Bokstaven ${current.letter.toUpperCase()}`"
-                :caption-text="current.captionText"
+                label-in-context
                 :sources="current.sources"
                 :autoplay="props.autoplay"
                 @played="onPlayed"

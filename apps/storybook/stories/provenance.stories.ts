@@ -45,7 +45,6 @@ function fingerspelling(): VNode {
             return {
                 id: l.id,
                 letter: l.text_sv,
-                captionText: l.caption?.text,
                 sources: {
                     mp4,
                     webm: l.video_alt?.file.replace(/^content/, "") ?? "",
