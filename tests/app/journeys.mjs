@@ -1281,6 +1281,9 @@ export const JOURNEYS = [
                 result.indexOf("hej") - "Inspelat yttrande: ".length,
             );
 
+            // Reduced motion: the letters don't advance on their own, so
+            // the test, not the clip's length, decides which letter is shown.
+            await page.emulateMedia({ reducedMotion: "reduce" });
             await page.goto("/fingerstavning?ord=anna");
             const status = page.locator(".t-fingerspelling [role=status]");
             await expect(status).toHaveText("Bokstav 1 av 4: A");
