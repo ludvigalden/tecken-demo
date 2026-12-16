@@ -5,7 +5,6 @@ import TSignVideo from "./TSignVideo.vue";
 const props = {
     id: "hej",
     label: "hej",
-    captionText: "hej",
     sources: {
         mp4: "/media/hej.mp4",
         webm: "/media/hej.webm",
@@ -48,11 +47,29 @@ describe("TSignVideo", () => {
         expect(wrapper.emitted("ended")?.[0]).toEqual(["hej"]);
     });
 
-    it("names the clip for screen readers", () => {
+    it("names the clip for screen readers once: the visible caption is hidden from them", () => {
         expect.hasAssertions();
         const wrapper = mount(TSignVideo, { props });
+        expect(wrapper.get(".t-sign-video__label").text()).toBe("hej");
+        expect(
+            wrapper.get(".t-sign-video__label").attributes("aria-hidden"),
+        ).toBe("true");
         expect(wrapper.get("video").attributes("aria-label")).toBe(
-            "hej — inspelat tecken, hej",
+            "hej — inspelat tecken",
+        );
+    });
+
+    it("with labelInContext, leaves the label to the heading or status beside it", () => {
+        expect.hasAssertions();
+        const wrapper = mount(TSignVideo, {
+            props: { ...props, labelInContext: true },
+        });
+        expect(wrapper.get(".t-sign-video__label").text()).toBe("hej");
+        expect(
+            wrapper.get(".t-sign-video__label").attributes("aria-hidden"),
+        ).toBe("true");
+        expect(wrapper.get("video").attributes("aria-label")).toBe(
+            "Inspelat tecken",
         );
     });
 

@@ -17,7 +17,6 @@ const playerLetters = computed<FingerspellingLetter[]>(() =>
         .map((l) => ({
             id: l.id,
             letter: l.text_sv,
-            ...(l.caption_text && { captionText: l.caption_text }),
             sources: {
                 mp4: l.video?.url ?? "",
                 webm: l.video_alt?.url ?? "",

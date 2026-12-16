@@ -617,6 +617,11 @@ async function cacheApi(page, cache, delayMs) {
  * Every journey takes one context object: `{ page, csp, browserName }`.
  * @type {Array<{ name: string, timeout?: number, run: (t: { page: import("@playwright/test").Page, csp: WeakMap<object, string[]>, browserName: string }) => Promise<void> }>}
  */
+/** How often `word` occurs as a whole word (letters on neither side). */
+function countWord(text, word) {
+    return text.split(/\P{L}+/u).filter((w) => w === word).length;
+}
+
 export const JOURNEYS = [
     {
         name: "state empty: the lookup page before any search",
@@ -1250,6 +1255,46 @@ export const JOURNEYS = [
                 "inte finns i handalfabetet",
             );
             await expectCleanState(page, csp);
+        },
+    },
+    {
+        name: "screen readers hear the phrase and the current letter once each, in reading order",
+        async run({ page }) {
+            // What the accessibility tree reads out for a result, in order:
+            // the visible caption above the clip and the big letter are
+            // hidden from it, so the heading or the status line names the
+            // phrase or letter and the video is only "Inspelat tecken".
+            const spoken = async () =>
+                page.locator(".result-section").ariaSnapshot();
+
+            await page.goto("/?q=hej");
+            await expect(
+                page.getByRole("heading", { name: "Inspelat yttrande: hej" }),
+            ).toBeVisible();
+            await expect(page.locator(".result-section video")).toHaveAttribute(
+                "aria-label",
+                "Inspelat tecken",
+            );
+            const result = await spoken();
+            expect(countWord(result, "hej"), result).toBe(1);
+            expect(result.indexOf("Inspelat yttrande: hej"), result).toBe(
+                result.indexOf("hej") - "Inspelat yttrande: ".length,
+            );
+
+            await page.goto("/fingerstavning?ord=anna");
+            const status = page.locator(".t-fingerspelling [role=status]");
+            await expect(status).toHaveText("Bokstav 1 av 4: A");
+            const first = await spoken();
+            expect(countWord(first, "A"), first).toBe(1);
+            expect(first, first).not.toContain("Bokstaven");
+            // Heading, then the clip, then the letter.
+            expect(first.indexOf("Fingerstavning: anna"), first).toBeLessThan(
+                first.indexOf("Bokstav 1 av 4: A"),
+            );
+            await page.getByRole("button", { name: "Nästa bokstav" }).click();
+            await expect(status).toHaveText("Bokstav 2 av 4: N");
+            const second = await spoken();
+            expect(countWord(second, "N"), second).toBe(1);
         },
     },
     {

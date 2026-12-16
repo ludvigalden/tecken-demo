@@ -7,7 +7,9 @@
     gap: var(--tecken-space-50);
 }
 
-.t-sign-video figcaption {
+.t-sign-video figcaption,
+.t-sign-video__label {
+    margin: 0;
     font-size: var(--tecken-font-size-lg);
     font-weight: var(--tecken-font-weight-bold);
     line-height: var(--tecken-line-height-tight);

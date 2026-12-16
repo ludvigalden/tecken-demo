@@ -27,7 +27,7 @@ const { t } = useI18n();
                 "
                 :id="props.utterance.id"
                 :label="props.utterance.text_sv"
-                :caption-text="props.utterance.caption_text"
+                label-in-context
                 :sources="{
                     mp4: props.utterance.video.url,
                     webm: props.utterance.video_alt.url,

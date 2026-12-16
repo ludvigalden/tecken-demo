@@ -6,7 +6,7 @@ import TProvenanceBadge from "./TProvenanceBadge.vue";
 import TProvenancePanel from "./TProvenancePanel.vue";
 import TLiveStatus from "./TLiveStatus.vue";
 import TFingerspellingPlayer from "./TFingerspellingPlayer.vue";
-import { corpusRecord, validMediaRecord } from "./fixtures/records";
+import { validMediaRecord } from "./fixtures/records";
 
 describe("TProvenanceBadge", () => {
     it("carries text and an icon, never colour alone", () => {
@@ -114,7 +114,6 @@ describe("TFingerspellingPlayer", () => {
     const letters = ["h", "e", "j"].map((letter) => ({
         id: `letter-${letter}`,
         letter,
-        captionText: corpusRecord(`letter-${letter}`).caption?.text,
         sources: {
             mp4: `/media/letter-${letter}.mp4`,
             webm: `/media/letter-${letter}.webm`,
@@ -150,6 +149,39 @@ describe("TFingerspellingPlayer", () => {
         expect(status()).toBe("Bokstav 3 av 3: J");
         await wrapper.get("video").trigger("ended");
         expect(wrapper.emitted("finished")?.[0]).toEqual(["hej"]);
+    });
+
+    it("names the current letter once for screen readers, in the status line", () => {
+        expect.hasAssertions();
+        const wrapper = mount(TFingerspellingPlayer, {
+            props: { word: "hej", letters },
+        });
+        // What a screen reader reads: text outside aria-hidden, and an
+        // element's aria-label in place of its content.
+        const spoken = (el: Element): string => {
+            if (el.getAttribute("aria-hidden") === "true") {
+                return "";
+            }
+            const label = el.getAttribute("aria-label");
+            if (label !== null && el.tagName !== "SECTION") {
+                return ` ${label} `;
+            }
+            return [...el.childNodes]
+                .map((n) => {
+                    if (n instanceof Element) {
+                        return spoken(n);
+                    }
+                    return n.textContent ?? "";
+                })
+                .join(" ");
+        };
+        const text = spoken(wrapper.element);
+        expect(text.match(/(?<!\p{L})H(?!\p{L})/gu), text).toHaveLength(1);
+        expect(text).toContain("Bokstav 1 av 3: H");
+        expect(text).toContain("Inspelat tecken");
+        expect(text).not.toContain("Bokstaven");
+        // The big letter is still shown.
+        expect(wrapper.get(".t-fingerspelling__current").text()).toBe("H");
     });
 
     it("steps by hand, and a hand step stops the automatic sequence", async () => {
