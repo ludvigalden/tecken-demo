@@ -4,14 +4,14 @@
 
 The lookup has six states, and each one has a designed presentation:
 
-| State       | What the user sees                                                                                            | Announced         |
-| ----------- | ------------------------------------------------------------------------------------------------------------- | ----------------- |
-| idle        | The input and a short "what this is" line                                                                     | —                 |
-| loading     | The input stays usable; a status line says the search is running                                              | "Söker…" (polite) |
-| result      | The heading moves into view and takes focus; the provenance badge and panel come **before** the video         | Heading text      |
-| suggested   | A confirm dialog (FKUI modal, a root component opened via the API) names the supported message and its source | Dialog title      |
-| unsupported | A plain list of what is supported, plus lexicon link-outs                                                     | Status line       |
-| error       | What went wrong in plain Swedish, with a retry                                                                | Status line       |
+| State       | What the user sees                                                                                                             | Announced         |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
+| idle        | The input and a short "what this is" line                                                                                      | —                 |
+| loading     | The input stays usable; a status line says the search is running                                                               | "Söker…" (polite) |
+| result      | The heading moves into view and takes focus; the clip starts muted, with the provenance badge and panel beside or below it     | Heading text      |
+| suggested   | A confirm dialog (FKUI modal, a root component opened via the API) asks Menade du ”…”? with the recorded phrase and its source | Dialog title      |
+| unsupported | A plain list of what is supported, plus lexicon link-outs                                                                      | Status line       |
+| error       | What went wrong in plain Swedish, with a retry                                                                                 | Status line       |
 
 Fingerspelling is its own mode with its own label, "Fingerstavning – bokstav
 för bokstav, inte ett tecken för ordet", so nobody mistakes a spelled word for
@@ -24,9 +24,12 @@ when a state's design changes and reviewed before they are committed.
 
 ## Provenance first
 
-Every recording shows where it came from **before** the user presses play.
-The badge says, in words and with an icon, whether the result is a recorded
-source, a link-out, or unsupported; colour only reinforces it. The panel lists
+Every recording shows where it came from in the same view as the clip,
+never behind a click: on a wide screen the provenance sits beside the
+video, on a narrow one directly below it (`TSignResult`: the video first,
+then the phrase, the badge and the "Om källan" panel). The badge says, in
+words and with an icon, whether the result is a recorded source, a
+link-out, or unsupported; colour only reinforces it. The panel lists
 source, author, signer ("ej namngiven i källan" when the source does not name
 one), publisher, licence and retrieval date. This is the demo's honesty
 contract: it plays recorded human signing, translates nothing, and says so.
@@ -35,7 +38,14 @@ contract: it plays recorded human signing, translates nothing, and says so.
 
 Motion is decoration, never information. Transitions run only under
 `prefers-reduced-motion: no-preference`; with reduced motion the interface is
-complete and nothing is lost. Videos never autoplay.
+complete and nothing is lost.
+
+A result's clip, a fingerspelled word and a practice or alphabet clip start
+on their own, muted, once they are shown: sign video carries no meaningful
+audio, and a muted start is what browsers allow. Each clip is short, never
+loops by itself, and keeps its pause control. Under
+`prefers-reduced-motion: reduce` nothing starts by itself; the clip waits,
+paused at its first frame, for the user to press play.
 
 ## Focus
 

@@ -69,6 +69,23 @@ describe("UnsupportedResult", () => {
         expect(wrapper.find("iframe").exists()).toBe(false);
     });
 
+    it("names the lexicon once for all its links, and quotes bare phrases", () => {
+        expect.hasAssertions();
+        const wrapper = render({
+            result: "unsupported",
+            reason: "no_match",
+            supported: ["hej", "jag behöver tvätta lite."],
+            link_outs: [linkOut, { ...linkOut, id: "lexikon-annan" }],
+        });
+        expect(wrapper.findAll("a")).toHaveLength(2);
+        // One badge for the unsupported state, one for the link-out list.
+        expect(wrapper.findAll(".badge-stub")).toHaveLength(2);
+        expect(wrapper.findAll("q").map((q) => q.text())).toEqual([
+            "hej",
+            "jag behöver tvätta lite",
+        ]);
+    });
+
     it("explains the negation guard instead of guessing", () => {
         expect.hasAssertions();
         const wrapper = render({

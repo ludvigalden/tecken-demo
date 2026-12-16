@@ -1,8 +1,8 @@
 {
     "id": "orginal",
     "kind": "single-sign",
-    "text_sv": "orginal",
-    "sts_variant": "ORGINAL",
+    "text_sv": "original",
+    "sts_variant": "ORIGINAL",
     "video": {
         "file": "content/media/orginal.mp4",
         "mime": "video/mp4",
@@ -49,6 +49,6 @@
     "caption": {
         "kind": "vtt",
         "lang": "sv",
-        "text": "orginal"
+        "text": "original"
     }
 }

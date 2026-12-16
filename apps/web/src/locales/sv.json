@@ -47,9 +47,9 @@
         }
     },
     "suggest": {
-        "heading": "Föreslaget stöttat meddelande: {text}",
-        "body": "Din fras matchade inte exakt. Vill du se det här inspelade yttrandet?",
-        "confirm": "Ja, visa",
+        "heading": "Menade du ”{text}”?",
+        "body": "Det finns ingen inspelning av exakt det du skrev, men av den här frasen.",
+        "confirm": "Ja, visa den",
         "dismiss": "Nej",
         "close": "Stäng"
     },
