@@ -394,12 +394,19 @@ body {
     margin-top: var(--tecken-space-100);
 }
 
+/* Quoted phrases in a row: the wider column gap keeps one phrase from
+ * reading into the next. */
 .supported-list {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--tecken-space-50);
+    gap: var(--tecken-space-50) var(--tecken-space-200);
     padding: 0;
     list-style: none;
+}
+
+/* The lexicon links follow the one badge that names their source. */
+.link-out-list {
+    margin-top: var(--tecken-space-100);
 }
 
 @media (prefers-reduced-motion: no-preference) {
