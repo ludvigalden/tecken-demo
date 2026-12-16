@@ -197,17 +197,28 @@ body {
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--tecken-space-150);
+}
+
+@media (width >= 60rem) {
+    .site-nav ul {
+        gap: 0 var(--tecken-space-200);
+    }
+}
+
+.site-nav ul {
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 /* Every link is as wide as its bold form, so marking the current page bold
- * moves no item. The bold copy is hidden, so screen readers skip it. */
+ * moves no item; the text is centred in that width, so the spare space is
+ * shared on both sides and the gaps between items look even. The bold copy is hidden, so screen readers skip it. */
 .site-nav a {
     display: inline-flex;
     flex-direction: column;
     justify-content: center;
+    align-items: center;
     min-height: var(--tecken-size-target-min);
     color: var(--tecken-text-secondary);
     text-decoration: none;
@@ -379,7 +390,23 @@ body {
 }
 
 .site-main form:not(.practice-form) > .button {
-    margin-bottom: 0;
+    margin: 0;
+}
+
+/* Field and button are one control height, so their edges line up. */
+.site-main form:not(.practice-form) .text-field__input {
+    height: var(--tecken-size-control);
+}
+
+/* A status line under a search form keeps its distance from the field. */
+.site-main :is(form, div:has(> form)) + .t-live-status {
+    margin-top: var(--tecken-space-100);
+}
+
+/* A page heading followed directly by its form (FKUI wraps the validation
+ * form in a div), with no lead between. */
+.site-main h1 + :is(form, div:has(> form)) {
+    margin-top: var(--tecken-space-200);
 }
 
 .result-section h2 {
@@ -391,7 +418,7 @@ body {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--tecken-space-100);
-    margin-top: var(--tecken-space-100);
+    margin-top: var(--tecken-space-200);
 }
 
 /* Quoted phrases in a row: the wider column gap keeps one phrase from

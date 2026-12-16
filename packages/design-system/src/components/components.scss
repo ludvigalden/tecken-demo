@@ -70,8 +70,17 @@
 // information column) it keeps its own width instead of stretching.
 // (Line comments: Sass drops them, so they cost the shipped CSS nothing.)
 .badge {
+    // A flex row: icon and text share one centre line whatever the font's
+    // metrics, with one gap between them and even padding around both.
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tecken-space-50);
+    padding: var(--tecken-space-25) var(--tecken-space-50);
     max-width: 100%;
     width: fit-content;
+
+    // At large text a word longer than the line breaks rather than spills.
+    overflow-wrap: anywhere;
 }
 
 // TProvenanceBadge's icon, drawn as FMessageBox draws its status icons:
@@ -80,11 +89,9 @@
 // ground, so the icon keeps the badge's tested contrast pair.
 .t-badge-icon {
     position: relative;
-    display: inline-block;
+    flex: none;
     width: var(--f-icon-size-small);
     height: var(--f-icon-size-small);
-    margin-inline-end: var(--tecken-space-25);
-    vertical-align: text-bottom;
 
     .icon {
         position: absolute;
@@ -115,6 +122,12 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--tecken-space-50);
+
+    // The row's gap is the only space between the buttons, also when they
+    // wrap: FKUI's own button margins would add to it.
+    .button {
+        margin: 0;
+    }
 }
 
 /* Tokenised focus ring for our own focusable elements (the video, and any

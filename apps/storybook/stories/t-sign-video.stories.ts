@@ -21,4 +21,7 @@ function recorded(): VNode {
     });
 }
 
-export const Inspelat: StoryObj = { render: () => recorded };
+export const Inspelat: StoryObj = {
+    name: "Inspelat klipp",
+    render: () => recorded,
+};

@@ -1,11 +1,34 @@
-// Per-component FKUI SCSS (no full fkui.scss bundle), the subset verified CSP-clean.
+// Per-component FKUI SCSS (no full fkui.scss bundle), the subset verified
+// CSP-clean: the same set the application loads (apps/web/src/styles/
+// fkui.scss), so a component looks the same here as on the site.
 @use "@fkui/design/src/core";
 @use "@fkui/design/src/components/badge";
-@use "@fkui/design/src/components/icon";
+@use "@fkui/design/src/components/button";
+@use "@fkui/design/src/components/close-button";
 @use "@fkui/design/src/components/definition-list";
 @use "@fkui/design/src/components/expandable-panel";
+@use "@fkui/design/src/components/icon";
+@use "@fkui/design/src/components/label";
+@use "@fkui/design/src/components/message-box";
+@use "@fkui/design/src/components/modal";
+@use "@fkui/design/src/components/text-field";
 
 /* The injected FKUI icon sprite (preview.ts) holds <symbol>s only. */
 .t-icon-sprite {
     display: none;
+}
+
+/* The story canvas is the site's page: its quiet grey ground and text
+ * colour, and room around the component rather than Storybook's 1rem. */
+html,
+body {
+    background: var(--tecken-surface-muted);
+}
+
+body {
+    color: var(--tecken-text-primary);
+}
+
+body.sb-main-padded {
+    padding: var(--tecken-space-300);
 }
