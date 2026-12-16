@@ -7,6 +7,12 @@ import { FBadge, FIcon } from "@fkui/vue";
  * - Never colour alone: every status carries an icon and a Swedish text.
  * - The badge is a static label (not interactive); it adds no focus stop.
  * - Screen readers hear "Källa: <text>", not a colour name.
+ *
+ * The icons are FKUI's own signs for the same statuses, drawn as
+ * FMessageBox draws them, inside a circle: a check for success, "i" for
+ * info, an exclamation mark for warning. Each must name a symbol in
+ * FKUI's sprite, or the badge keeps an empty gap where the icon should
+ * be; a test checks every one.
  */
 
 const props = defineProps<{
@@ -19,18 +25,21 @@ const props = defineProps<{
 const config = computed(() => {
     switch (props.status) {
         case "recorded":
-            return { icon: "success", text: `Inspelad källa: ${props.sourceLabel}` };
+            return { sign: "success", text: `Inspelad källa: ${props.sourceLabel}` };
         case "link-out":
-            return { icon: "info", text: `Länk till källa: ${props.sourceLabel}` };
+            return { sign: "i", text: `Länk till källa: ${props.sourceLabel}` };
         default:
-            return { icon: "warning", text: "Ingen inspelning — bara källhänvisning" };
+            return { sign: "alert", text: "Ingen inspelning — bara källhänvisning" };
     }
 });
 </script>
 
 <template>
     <f-badge :status="status === 'recorded' ? 'success' : status === 'link-out' ? 'info' : 'warning'">
-        <f-icon :name="config.icon" />
+        <span class="t-badge-icon" :class="`t-badge-icon--${status}`">
+            <f-icon name="circle" />
+            <f-icon :name="config.sign" />
+        </span>
         {{ config.text }}
     </f-badge>
 </template>

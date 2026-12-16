@@ -65,9 +65,49 @@
     overflow-wrap: anywhere;
 }
 
-/* A badge never grows wider than its line; at large text its words wrap. */
+/* A badge never grows wider than its line; at large text its words wrap.
+ * It is a label, not a bar: in a grid or flex column (the result's
+ * information column) it keeps its own width instead of stretching. */
 .badge {
     max-width: 100%;
+    width: fit-content;
+}
+
+/* TProvenanceBadge's icon, drawn as FMessageBox draws its status icons:
+ * the sign on a filled circle (the sign's own viewBox keeps it inside). The circle takes the badge's text
+ * colour and the sign the badge's own ground, so the icon keeps the
+ * badge's tested contrast pair. */
+.t-badge-icon {
+    position: relative;
+    display: inline-block;
+    width: var(--f-icon-size-small);
+    height: var(--f-icon-size-small);
+    margin-inline-end: var(--tecken-space-25);
+    vertical-align: text-bottom;
+
+    .icon {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    /* Both of the circle's paths, its fill and its rim, in one colour. */
+    .f-icon-circle {
+        fill: currentcolor;
+    }
+
+    &--recorded .icon:not(.f-icon-circle) {
+        color: var(--tecken-status-recorded);
+    }
+
+    &--link-out .icon:not(.f-icon-circle) {
+        color: var(--tecken-status-link-out);
+    }
+
+    &--unsupported .icon:not(.f-icon-circle) {
+        color: var(--tecken-status-unsupported);
+    }
 }
 
 .t-fingerspelling__steps {

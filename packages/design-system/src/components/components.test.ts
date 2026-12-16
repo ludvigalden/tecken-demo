@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
 import TProvenanceBadge from "./TProvenanceBadge.vue";
@@ -42,6 +44,33 @@ describe("TProvenanceBadge", () => {
         });
         expect(none.text()).toContain("Ingen inspelning");
     });
+});
+
+describe("TProvenanceBadge icons", () => {
+    const sprite = readFileSync(
+        createRequire(import.meta.url).resolve(
+            "@fkui/icon-lib-default/dist/f/spritesheet.svg",
+        ),
+        "utf8",
+    );
+
+    it.each(["recorded", "link-out", "unsupported"] as const)(
+        "%s draws its circle and sign from FKUI's sprite",
+        (status) => {
+            expect.hasAssertions();
+            const wrapper = mount(TProvenanceBadge, {
+                props: { status, sourceLabel: "Wikimedia Commons" },
+            });
+            const hrefs = wrapper
+                .findAll(".t-badge-icon svg use")
+                .map((use) => use.attributes("href") ?? "");
+            expect(hrefs).toHaveLength(2);
+            expect(hrefs[0]).toBe("#f-icon-circle");
+            for (const href of hrefs) {
+                expect(sprite).toContain(`id="${href.slice(1)}"`);
+            }
+        },
+    );
 });
 
 describe("TProvenancePanel", () => {

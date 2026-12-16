@@ -4,3 +4,8 @@
 @use "@fkui/design/src/components/icon";
 @use "@fkui/design/src/components/definition-list";
 @use "@fkui/design/src/components/expandable-panel";
+
+/* The injected FKUI icon sprite (preview.ts) holds <symbol>s only. */
+.t-icon-sprite {
+    display: none;
+}
