@@ -35,7 +35,7 @@ release. It covers the rows marked _manual_ in the coverage map.
       result is reachable and operable, and focus lands on the result
       heading.
     - In the suggestion dialog: Tab cycles inside it, Escape and "Nej"
-      return focus to the phrase field, and "Ja, visa" shows the result.
+      return focus to the phrase field, and "Ja, visa den" shows the result.
     - Play, pause and seek a clip, and switch captions off and on, with
       the native video controls.
     - In Safari: focus a playing clip and press Space. It must pause.

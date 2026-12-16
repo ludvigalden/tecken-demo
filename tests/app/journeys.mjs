@@ -702,11 +702,15 @@ export const JOURNEYS = [
             await page.goto("/");
             await lookup(page, "jag behöver tvätta");
             const dialog = page.getByRole("dialog");
-            await expect(dialog).toContainText("Föreslaget stöttat meddelande");
+            await expect(
+                dialog.getByRole("heading", {
+                    name: "Menade du ”jag behöver tvätta lite”?",
+                }),
+            ).toBeVisible();
             await expectBadgeTokens(page, "badge--success");
             await expectCleanState(page, csp);
             await captureState(page, browserName, "suggested-dialog");
-            await dialog.getByRole("button", { name: "Ja, visa" }).click();
+            await dialog.getByRole("button", { name: "Ja, visa den" }).click();
             await expect(
                 page.getByRole("heading", { name: /Inspelat yttrande/u }),
             ).toBeVisible();
@@ -884,7 +888,9 @@ export const JOURNEYS = [
             await expect(dialog).toBeVisible();
             // FKUI traps focus inside the dialog; the confirm button is
             // reachable by Tab and activated by Enter.
-            const confirm = dialog.getByRole("button", { name: "Ja, visa" });
+            const confirm = dialog.getByRole("button", {
+                name: "Ja, visa den",
+            });
             for (let i = 0; i < 6; i += 1) {
                 if (
                     await confirm.evaluate((b) => b === document.activeElement)
