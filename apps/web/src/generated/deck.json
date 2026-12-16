@@ -527,8 +527,8 @@
     {
         "id": "orginal",
         "kind": "single-sign",
-        "text_sv": "orginal",
-        "caption_text": "orginal",
+        "text_sv": "original",
+        "caption_text": "original",
         "duration_s": 2.8,
         "mp4": "/media/orginal.mp4",
         "webm": "/media/orginal.webm",
