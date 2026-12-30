@@ -1,0 +1,8 @@
+[
+    {
+        "advisory": "GHSA-fc4x-77cm-c82f",
+        "package": "promzard",
+        "reason": "No repaired version: every release up to the latest, 4.0.0, is affected. The copy this exception covers comes with lerna (through init-package-json), a development tool that neither the browser code nor the server bundle includes, and lerna calls it only in `lerna create`, which no workflow or build runs. The production image's base has another copy, inside its own npm, which the server never runs.",
+        "until": "2027-03-31"
+    }
+]

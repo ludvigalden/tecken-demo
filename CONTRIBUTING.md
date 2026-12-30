@@ -58,11 +58,15 @@ npm token.
   `@typescript-eslint/utils` 8.72.1 (its own copy would pull a second
   compiler). `tsc` and `vue-tsc` run as command-line tools only; no
   language server is part of any gate.
-- `npm audit --audit-level=high` exits 0. A root override pins katex,
-  used by markdownlint's math extension, to a patched release. The
-  remaining moderate minimatch advisory sits in development tooling
-  (eslint, lerna, nx); its only patched release is a new major that
-  those tools do not support.
+- The `audit` job fails on every high or critical advisory that `npm audit`
+  reports (`node tools/ci/check-audit.mjs`), except those written in
+  `tools/ci/audit-exceptions.json` with a reason and a last day. Write an
+  exception only where no repaired version exists. Root overrides pin
+  katex, used by markdownlint's math extension, to a patched release, and
+  give postcss-html, which stylelint reads `.vue` files with, an
+  htmlparser2 whose domutils is patched. Moderate and low advisories remain,
+  mostly in development tooling (lerna, nx, eslint and their dependencies);
+  none is in code bundled for the browser or the server.
 
 ## Changing the API
 

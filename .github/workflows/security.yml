@@ -48,7 +48,12 @@ jobs:
                   node-version-file: .nvmrc
                   cache: npm
             - run: npm ci
-            - run: npm audit --audit-level=high
+            - name: Audit check catches planted advisories (negative control)
+              run: node tools/ci/check-audit.mjs --self-test
+              # What `npm audit --audit-level=high` fails on, less the dated
+              # exceptions in tools/ci/audit-exceptions.json.
+            - name: No high or critical advisory without a written exception
+              run: node tools/ci/check-audit.mjs
             - name: Job duration
               if: always()
               run: |
